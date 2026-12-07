@@ -5,6 +5,8 @@ This repository holds Phase I ("How does the model behave?"), where the model is
 
 **Phase I progress-update video (4:22):** https://drive.google.com/file/d/10iCEhxn686TU112FLxBlrJO6P4LKW_je/view?usp=sharing
 
+**Phase II (AI-aided pair):** [Maia-2 investigation, reproduction, and presentation assets](ai-phase2/README.md).
+
 ## Task
 
 Maia-2 is a chess model that does not try to play the best move. It tries to predict the move a **human of a given rating** would play. Its headline number is top-1 move-matching accuracy, which is about 50 %. That single number hides most of the interesting behaviour, so our shared question is:

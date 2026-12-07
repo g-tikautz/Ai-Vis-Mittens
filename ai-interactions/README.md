@@ -10,3 +10,10 @@ Only the AI-aided pair used GenAI for the analysis. The human-only pair (`non-ai
 The CSV has one row per interaction with the columns `id, date, step, tool, prompt_summary, ai_output_summary, human_decision, verification`. It is written by `log_ai()` inside `ai-phase1/terenyi.ipynb` (the working copy is `ai-phase1/ai_phase1_out/ai_log.csv`) and is also shown in the *AI log* tab of the dashboard.
 
 Our reflection on these interactions is in [`../ai_reflection_midpoint.md`](../ai_reflection_midpoint.md).
+
+## Phase II, AI-aided pair
+
+- [Experiment brief and human decisions](2026-12-06_gregor_phase2_prompt-and-decisions.md)
+- [Interpretability implementation and results](2026-12-06_ai-phase2_claude-code_interpretability-run.md)
+- [Interactive presentation explorer](2026-12-06_ai-phase2_claude-code_presentation-explorer.md)
+- [Presentation and slide revision](2026-12-07_gregor_phase2_presentation.md)

@@ -1,0 +1,7 @@
+**/positions.parquet
+**/*_positions.parquet
+**/stockfish-test/
+**/models/
+**/__pycache__/
+**/DONE
+**/*.parquet

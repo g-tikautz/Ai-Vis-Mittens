@@ -1,0 +1,3 @@
+results/knight_positions.parquet
+results/ig_cohort.parquet
+__pycache__/

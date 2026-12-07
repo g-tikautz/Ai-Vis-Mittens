@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maia-2 · Knight preference explorer</title>
+<style>
+:root{color-scheme:light;--ink:#17243a;--sub:#4c5a70;--border:#dce4ef;--surface:#fff;--blue:#124b92;--orange:#b54518;--bg:#f4f7fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:28px clamp(14px,4vw,36px)}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(28px,5vw,44px);line-height:1.07;letter-spacing:-.04em}h2{font-size:18px}p,small{color:var(--sub)}.kicker{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--blue)}.intro{max-width:820px}.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:17px;margin-top:14px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.control label{font-weight:750;display:flex;justify-content:space-between;gap:6px;margin-bottom:7px}.control output{color:var(--blue);text-align:right;font-size:.88em}select,input[type=range]{width:100%;margin:0;accent-color:var(--blue)}select{font:inherit;padding:5px;border:1px solid var(--border);border-radius:8px;color:var(--ink);background:white}.content{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:1px solid #9aacc4;border-radius:8px;overflow:hidden}.sq{position:relative;padding:0;min-width:0;border:1px solid #0000;cursor:pointer;touch-action:manipulation;font-family:inherit;color:#132138}.sq:focus-visible,.token:focus-visible{outline:3px solid #111;outline-offset:-3px;z-index:2}.sq[aria-pressed=true]{border:3px solid #142945;z-index:1}.sq .coord{position:absolute;top:2px;left:3px;font-size:clamp(8px,2vw,11px);font-weight:750}.sq .piece{font-size:clamp(17px,4.4vw,37px);line-height:1}.sq .marker{position:absolute;right:2px;bottom:2px;background:#17243a;color:white;border-radius:9px;padding:0 4px;font-size:9px;cursor:grab}.legend{margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;color:var(--sub);gap:6px}.legend span:nth-child(2){text-align:center}.legend span:nth-child(3){text-align:right}.ramp{height:8px;border-radius:10px;background:linear-gradient(to right,#dd824e,#f5f7fb,#63a4df);margin-top:5px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.card{background:#f1f5fb;border-radius:10px;padding:10px 8px}.card small{display:block;font-size:.76em;line-height:1.25}.card b{font-size:clamp(18px,3vw,27px);font-variant-numeric:tabular-nums}.scores{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9em}.scores th,.scores td{text-align:right;padding:5px 0;border-bottom:1px solid var(--border)}.scores th:first-child,.scores td:first-child{text-align:left}.quiet{font-size:.84em}.layerBtns{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.mini,.token,.jump{border:1px solid var(--border);background:#fff;border-radius:7px;color:var(--ink);padding:4px 8px;font:inherit;cursor:pointer}.mini[aria-pressed=true],.token[aria-pressed=true]{border:2px solid var(--blue);font-weight:750}.jump{font-size:.83em}.tokenList{display:grid;gap:5px}.token{width:100%;text-align:left;display:flex;align-items:center;gap:10px;justify-content:space-between}.token span:first-child{min-width:72px}.bar{height:10px;flex:1;background:#e8eef8;border-radius:5px;position:relative;overflow:hidden}.bar i{position:absolute;height:100%}.chart{width:100%;height:auto;display:block;margin:10px 0}.series{font-size:.83em;display:flex;gap:11px;flex-wrap:wrap}.series span{display:inline-flex;align-items:center;gap:4px}.series i{width:10px;height:10px;border-radius:2px}.method{font-size:.88em}summary{cursor:pointer;font-weight:700}.hide{display:none!important}.count{margin:10px 0}.num{text-align:right}.label{font-weight:750}@media(max-width:710px){.content{grid-template-columns:1fr}.controls{grid-template-columns:1fr}.panel{padding:13px}.sq .piece{font-size:clamp(19px,6.6vw,35px)}}
+</style></head>
+<body><main>
+<header><p class="kicker">AI &amp; Visualization · Maia-2 Phase II</p><h1>Why does Maia prefer Nf3?</h1><p class="intro">Compare the two knight moves directly. Apply a correction to one intermediate layer and watch what changes in the final policy scores.</p></header>
+<section class="panel controls" aria-label="Correction controls">
+<div class="control"><label for="cohort">Positions</label><select id="cohort"><option value="start">Starting board · equal 1500 Elo</option><option value="early">Early blitz · both moves legal</option></select></div>
+<div class="control"><label for="layer">Correction layer <output id="layerValue" for="layer"></output></label><input id="layer" type="range" min="0" max="7" value="3" step="1"></div>
+<div class="control"><label for="strength">Correction strength <output id="strengthValue" for="strength"></output></label><input id="strength" type="range" min="0" max="4" value="4" step="1"></div>
+</section>
+<div class="content">
+<section class="panel"><h2 id="boardTitle">Board interventions</h2>
+<p id="boardHelp" class="quiet"></p><div id="board" class="board"></div><div id="tokens" class="tokenList hide"></div>
+<div class="legend"><span>Increases Nf3 lead</span><span>No change</span><span>Reduces Nf3 lead</span></div><div class="ramp"></div><p id="scaleNote" class="quiet"></p>
+</section>
+<section class="panel"><h2>Correction at <span id="target"></span></h2><p id="targetHelp" class="quiet">The intervention affects one layer only. The rest of the model runs unchanged.</p>
+<div class="cards" aria-live="polite"><div class="card"><small>Baseline gap</small><b id="before"></b></div><div class="card"><small>Corrected gap</small><b id="after"></b></div><div class="card"><small>Reduction in Nf3 lead</small><b id="reduction"></b></div></div>
+<table class="scores"><thead><tr><th>Move logit</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody id="moves"></tbody></table>
+<p id="interval" class="quiet count"></p><div class="layerBtns" id="layers" aria-label="Jump to correction layer"></div>
+<h2>Key squares across layers</h2><p class="quiet">Positive means that weakening the square reduces the Nf3 lead.</p><div id="chart"></div><div class="series" id="series"></div>
+</section>
+</div>
+<section class="panel"><h2>How often does Maia pick each move?</h2><div id="rates"></div></section>
+<section class="panel method"><details><summary>What the correction does, and what it doesn’t prove</summary>
+<p>We add α × (reference − current activation) at one layer, then run all downstream layers normally. On the board, the reference is the same channel’s mean over the other 63 squares in that position. At the transformer input, the reference is the other seven token embeddings’ mean. The control moves are always g1→f3 and b1→c3 in the mover frame. Blue indicates a positive reduction: (baseline Nf3 − Nc3) − (corrected Nf3 − Nc3). We show logits before softmax, not win probability.</p>
+<p>The strengths (0%, 25%, 50%, 75%, 100%) are actual model runs, with 0% using the verified unchanged result. Only one correction is applied at a time; effects of multiple placements are not assumed additive. The last view uses feature-map tokens, not board squares. See <a href="https://github.com/CSSLab/maia2/blob/main/maia2/main.py#L362-L486">Maia-2’s architecture</a>.</p>
+<p>The sample is one position per game, plies 1–9, where both moves are legal, from the Phase I blitz data. The mover and opponent Elo remain fixed during each intervention. The cohort view averages interventions across different positions in the mover-relative frame. Its intervals are descriptive, unadjusted game resampling intervals (500 draws), not a claim about all games. The starting board is a single fixed example. Neither view changes model weights, proves the cause of the bias, or shows an improvement to move prediction.</p>
+</details></section>
+</main>
+<script type="application/json" id="embedded">__EXPLORER_DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('embedded').textContent);
+const $=id=>document.getElementById(id);
+const names=['Stem','Block 1','Block 2','Block 3','Block 4','Block 5','Last CNN map','Transformer tokens'];
+const short=['Stem','B1','B2','B3','B4','B5','Last'];
+const anchor=[['g1','#1d5595'],['b1','#b84b22'],['f3','#307761'],['c3','#7652a9']];
+const loc=s=>'abcdefgh'.indexOf(s[0])+8*(+s[1]-1);
+const name=s=>'abcdefgh'[s%8]+(1+Math.floor(s/8));
+const gap=a=>a[0]-a[1];
+const num=x=>Math.abs(x)<.005?'0.00':(x>0?'+':'')+x.toFixed(2);
+const pct=x=>(100*x).toFixed(1)+'%';
+const early=()=>$('cohort').value==='early';
+const C=()=>d.cohorts[$('cohort').value];
+const LI=()=>+$('layer').value;
+const SI=()=>+$('strength').value;
+const score=(l,t)=>C().layers[d.layers[l]].after[SI()][t];
+const delta=(l,t)=>gap(C().base)-gap(score(l,t));
+let active=loc('g1'), token=0;
+const maxDelta=Math.max(...Object.values(d.cohorts).flatMap(c=>d.layers.flatMap(l=>c.layers[l].after.flatMap(s=>s.map(p=>Math.abs(gap(c.base)-gap(p)))))));
+const cap=Math.max(1,Math.ceil(maxDelta));
+function rgb(x, dark=false){
+ const base=dark?[223,231,242]:[250,252,255], to=x>=0?[103,167,228]:[233,130,79], a=Math.min(1,Math.abs(x)/cap);
+ return 'rgb('+base.map((v,i)=>Math.round(v+(to[i]-v)*a)).join(',')+')';
+}
+const pcs=['♖','♘','♗','♕','♔','♗','♘','♖'];
+const black=['♜','♞','♝','♛','♚','♝','♞','♜'];
+function piece(s){return s<8?pcs[s]:s<16?'♙':s>=56?black[s-56]:s>=48?'♟':'';}
+function setupBoard(){
+ for(let row=7;row>=0;row--) for(let col=0;col<8;col++){
+  const s=row*8+col, b=document.createElement('button'); b.type='button'; b.className='sq'; b.dataset.square=s;
+  const coord=document.createElement('span'); coord.className='coord';coord.textContent=name(s);b.append(coord);
+  const pieceSpan=document.createElement('span');pieceSpan.className='piece';pieceSpan.setAttribute('aria-hidden','true');b.append(pieceSpan);
+  const m=document.createElement('span');m.className='marker';m.textContent='✦';m.draggable=true;m.title='Drag correction to another square';m.setAttribute('aria-hidden','true');b.append(m);
+  m.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','correction');e.dataTransfer.effectAllowed='move';});
+  b.addEventListener('dragover',e=>{e.preventDefault();});
+  b.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.getData('text/plain')==='correction'){active=s;render();}});
+  b.addEventListener('click',()=>{active=s;render();});
+  b.addEventListener('keydown',e=>{const off={ArrowLeft:-1,ArrowRight:1,ArrowUp:8,ArrowDown:-8}[e.key];if(!off)return;e.preventDefault();const n=s+off;if(n>=0&&n<64&&(Math.abs(off)!==1||Math.floor(n/8)===Math.floor(s/8))){active=n;render();$('board').querySelector('[data-square="'+n+'"]').focus();}});
+  $('board').append(b);
+ }
+ for(let i=0;i<8;i++){const b=document.createElement('button');b.type='button';b.className='token';b.innerHTML='<span>Token '+(i+1)+'</span><span class="bar"><i></i></span><b></b>';b.addEventListener('click',()=>{token=i;render();});$('tokens').append(b);}
+ for(let i=0;i<names.length;i++){const b=document.createElement('button');b.type='button';b.className='mini';b.textContent=i<7?short[i]:'Tokens';b.title=names[i];b.addEventListener('click',()=>{$('layer').value=i;render();});$('layers').append(b);}
+ $('series').innerHTML=anchor.map(([s,c])=>'<span><i style="background:'+c+'"></i>'+s+'</span>').join('');
+}
+function drawChart(){
+ const p=30,w=480,h=146,x=i=>p+i*(w-2*p)/6,y=v=>p+(cap-v)*(h-2*p)/(2*cap);
+ let s='<svg class="chart" role="img" aria-label="Effect on the Nf3 lead by CNN layer" viewBox="0 0 '+w+' '+h+'">';
+ for(const yy of [-cap,0,cap])s+='<path d="M'+p+' '+y(yy)+'H'+(w-p)+'" stroke="#bcc8da" stroke-dasharray="'+(yy===0?'3 2':'0')+'"/><text x="0" y="'+(y(yy)+4)+'" font-size="9" fill="#43516a">'+yy+'</text>';
+ if(LI()<7)s+='<path d="M'+x(LI())+' '+p+'V'+(h-p)+'" stroke="#abb8ce" stroke-width="2"/>';
+ for(const [sq,color] of anchor){
+  const coords=short.map((_,i)=>[x(i),y(delta(i,loc(sq)))]);
+  s+='<polyline points="'+coords.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>';
+  for(const [cx,cy] of coords)s+='<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+color+'"/>';
+ }
+ s+=short.map((v,i)=>'<text x="'+x(i)+'" y="'+(h-10)+'" text-anchor="middle" fill="#43516a" font-size="10">'+v+'</text>').join('');
+ $('chart').innerHTML=s+'</svg>';
+}
+function rates(){
+ const c=C(), n=c.n;
+ if(!early())return '<p>One starting board, equal 1500 Elo. Maia’s top legal move is '+(c.top[0]?'Nf3':c.top[1]?'Nc3':'neither Nf3 nor Nc3')+'. Compare with the multi-game cohort for observed human choices.</p>';
+ function row(label,a){return '<tr><td>'+label+'</td><td>'+a[0]+' / '+n+' ('+pct(a[0]/n)+')</td><td>'+a[1]+' / '+n+' ('+pct(a[1]/n)+')</td></tr>';}
+ return '<p>Both moves legal in all '+n+' positions; other moves still compete for first place. Among the two moves alone, Maia scores Nf3 above Nc3 in '+c.headToHead+' / '+n+'.</p><table class="scores"><thead><tr><th>Source</th><th>Nf3</th><th>Nc3</th></tr></thead><tbody>'+row('Maia’s top legal move',c.top)+row('What players chose',c.human)+'</tbody></table>';
+}
+function render(){
+ const l=LI(), si=SI(), isToken=l===7,c=C(), t=isToken?token:active, after=score(l,t), dv=delta(l,t);
+ $('layerValue').textContent=names[l]; $('layer').setAttribute('aria-valuetext',names[l]);
+ $('strengthValue').textContent=pct(d.strengths[si]);$('strength').setAttribute('aria-valuetext',pct(d.strengths[si]));
+ $('boardTitle').textContent=isToken?'Transformer input tokens':'Board interventions';
+ $('boardHelp').textContent=isToken?'Choose a whole-map token to correct, not a square.':early()?'Tap a square or drag ✦. This board averages '+c.n+' distinct positions, so no single piece layout is shown.':'Tap a square or drag ✦ to move the correction. You can also use the arrow keys.';
+ $('board').classList.toggle('hide',isToken);$('tokens').classList.toggle('hide',!isToken);
+ [...$('board').children].forEach(b=>{const s=+b.dataset.square,v=isToken?0:delta(l,s);b.style.background=rgb(v,(s%8+Math.floor(s/8))%2===0);b.setAttribute('aria-pressed',String(s===active));b.setAttribute('aria-label',name(s)+', reduction '+num(v)+' logits');b.title=name(s)+': '+num(v)+' logits';b.children[1].textContent=early()?'':piece(s);b.children[2].classList.toggle('hide',s!==active);});
+ if(isToken)[...$('tokens').children].forEach((b,i)=>{const a=delta(l,i),q=Math.abs(a)/cap*50;b.setAttribute('aria-pressed',String(i===token));b.lastElementChild.textContent=num(a);const m=b.querySelector('i');m.style.cssText='width:'+q+'%;left:'+(a>=0?50:50-q)+'%;background:'+rgb(a);});
+ [...$('layers').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===l)));
+ $('scaleNote').textContent='Fixed across layers, strength and cohorts: −'+cap+' to +'+cap+' logits.';
+ $('target').textContent=names[l]+' · '+(isToken?'token '+(t+1):name(t));
+ $('before').textContent=num(gap(c.base));$('after').textContent=num(gap(after));$('reduction').textContent=num(dv);
+ $('moves').innerHTML=['Nf3','Nc3'].map((m,i)=>'<tr><th>'+m+'</th><td>'+num(c.base[i])+'</td><td>'+num(after[i])+'</td><td>'+num(after[i]-c.base[i])+'</td></tr>').join('');
+ const ci=c.layers[d.layers[l]].ci, a=ci?.[name(t)]?.[si], pair=ci?.['g1-b1']?.[si];
+ $('interval').textContent=a?'95% interval: ['+num(a[0])+', '+num(a[1])+']. g1 − b1 reduction: '+num(delta(l,loc('g1'))-delta(l,loc('b1')))+' ['+num(pair[0])+', '+num(pair[1])+'].':isToken?'These are token effects, not square effects.':early()?'Intervals are shown for g1, b1, f3 and c3.':'Single position at this Elo setting; no sampling interval.';
+ drawChart();$('rates').innerHTML=rates();
+}
+setupBoard();for(const id of ['cohort','layer','strength'])$(id).addEventListener('input',render);render();
+</script></body></html>

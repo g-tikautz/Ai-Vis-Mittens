@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maia-2 reaches for the kingside knight &middot; Phase II</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f6f4ee; --card:#fffdf8; --ink:#1c2321; --sub:#59625d; --faint:#8a918c; --rule:#e2dfd5;
+  --nf3:#0f6e5e; --nf3-soft:#d7ebe5; --nc3:#b4532a; --nc3-soft:#f5e1d6; --other:#cfccc2;
+  --lt:#f0ede4; --dk:#e2ddcf;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:hidden}
+h1,h2,h3,p,figure{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid #1d4ed8;outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;z-index:50}
+.skip:focus{left:8px}
+.num{font-variant-numeric:tabular-nums}
+.nf3{color:var(--nf3)} .nc3{color:var(--nc3)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:rgba(246,244,238,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1180px;margin:auto;padding:10px clamp(16px,4vw,40px);display:flex;align-items:center;gap:18px}
+.brand{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);font-weight:650;white-space:nowrap}
+.chapters{display:flex;gap:4px;margin-left:auto}
+.chapters a{text-decoration:none;font-size:.86rem;padding:6px 11px;border-radius:999px;color:var(--sub);white-space:nowrap}
+.chapters a b{font-weight:700;color:var(--faint);margin-right:5px;font-variant-numeric:tabular-nums}
+.chapters a:hover{color:var(--ink)}
+.chapters a[aria-current=true]{background:var(--ink);color:#fff}
+.chapters a[aria-current=true] b{color:#c9cfcb}
+
+main{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,40px) 80px}
+.scene{padding:clamp(56px,9vh,96px) 0 clamp(32px,5vh,56px);scroll-margin-top:52px;border-bottom:1px solid var(--rule)}
+.kicker{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--sub);margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.kicker i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;letter-spacing:0;font-size:.74rem}
+h1{font:600 clamp(40px,6vw,76px)/1.02 var(--serif);letter-spacing:-.025em;max-width:15ch}
+h2{font:600 clamp(28px,3.6vw,44px)/1.1 var(--serif);letter-spacing:-.02em;max-width:26ch}
+.dek{font-size:clamp(17px,1.6vw,20px);color:var(--sub);max-width:46ch;margin-top:20px}
+.lede{font-size:1.02rem;color:var(--sub);max-width:60ch;margin-top:14px}
+.scene-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:end}
+.scene-head .lede{margin-top:0}
+.small{font-size:.84rem;color:var(--sub)}
+.tiny{font-size:.76rem;color:var(--faint)}
+.term{border-bottom:1px dotted var(--faint)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,72px);align-items:end}
+.context{border-top:2px solid var(--ink);padding-top:12px}
+.context h3{font:600 1rem/1.3 var(--sans);margin-bottom:2px}
+.context svg{width:100%;height:auto;display:block;margin-top:8px}
+.context .note{margin-top:6px}
+.start-link{display:inline-flex;gap:8px;align-items:center;margin-top:30px;text-decoration:none;font-weight:650;border-bottom:2px solid var(--ink);padding-bottom:2px}
+
+/* scene 1: behavior */
+.waffles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:36px}
+.waffle h3{font:600 1.05rem/1.3 var(--sans)}
+.waffle .counts{display:flex;gap:18px;margin:6px 0 14px;flex-wrap:wrap}
+.waffle .counts span{font-size:.86rem;color:var(--sub)}
+.waffle .counts b{font:600 clamp(30px,3.6vw,44px)/1 var(--serif);display:block;letter-spacing:-.02em}
+.grid128{display:grid;grid-template-columns:repeat(16,1fr);gap:clamp(3px,.45vw,6px);max-width:520px}
+.grid128 i{aspect-ratio:1;border-radius:50%;background:var(--other)}
+.grid128 i.f{background:var(--nf3)} .grid128 i.c{background:var(--nc3)}
+.behavior-foot{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:34px;align-items:start}
+.callout{font:500 clamp(18px,1.7vw,22px)/1.4 var(--serif);max-width:34ch}
+.example{border:1px solid var(--rule);background:var(--card);border-radius:14px;padding:16px 18px}
+.example .tag{display:inline-block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;background:var(--ink);color:#fff;border-radius:4px;padding:2px 7px;margin-bottom:8px}
+.pbar{display:grid;grid-template-columns:3rem 1fr 3.4rem;gap:10px;align-items:center;margin-top:6px;font-size:.9rem}
+.pbar .track{height:10px;background:#ebe8df;border-radius:6px;overflow:hidden}
+.pbar .track i{display:block;height:100%}
+.pbar b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:30px}
+.seg{display:inline-flex;background:#ebe8df;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 13px;border-radius:999px;font-size:.86rem;color:var(--sub);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ctl-label{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-right:8px}
+.linkbtn{border:0;background:none;padding:4px 0;font-size:.86rem;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--ink)}
+
+/* board and stage layout */
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,4vw,56px);margin-top:22px;align-items:start}
+.board-wrap{position:relative}
+.board{display:grid;grid-template-columns:repeat(8,1fr);border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #cfc9b8}
+.sq{position:relative;aspect-ratio:1;border:0;padding:0;min-width:0;background:var(--lt);display:grid;place-items:center;transition:background-color .25s}
+.sq .pc{font-size:clamp(26px,4.2vw,50px);line-height:1;transform:translateY(-9%);color:rgba(28,35,33,.82);pointer-events:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",var(--sans)}
+.sq .v{position:absolute;font-size:clamp(10px,1.05vw,14px);font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;line-height:1}
+.sq .v.tr{right:8px;top:8px}.sq .v.tl{left:8px;top:8px}.sq .v.br{right:8px;bottom:8px}.sq .v.bl{left:8px;bottom:8px}
+.sq.hot .v{color:#fff}
+.sq.hot .pc{color:rgba(255,255,255,.95)}
+.sq[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid var(--ink);pointer-events:none}
+.sq.hot[aria-pressed=true]::after{border-color:#fff;box-shadow:0 0 0 2px var(--ink) inset}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.frame{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:6px}
+.ranks{display:grid;grid-template-rows:repeat(4,1fr);font-size:.74rem;color:var(--faint);font-weight:600;align-items:center;text-align:right}
+.files{grid-column:2;display:grid;grid-template-columns:repeat(8,1fr);font-size:.74rem;color:var(--faint);font-weight:600;text-align:center;margin-top:4px}
+.below-board{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;align-items:center;padding-left:22px}
+.movekey{display:flex;gap:16px;font-size:.86rem;flex-wrap:wrap}
+.movekey span{display:inline-flex;align-items:center;gap:7px}
+.movekey i{width:20px;height:5px;border-radius:3px;display:inline-block}
+.ramp{display:grid;grid-template-columns:auto 150px auto;gap:8px;align-items:center;font-size:.78rem;color:var(--sub)}
+.ramp i{height:8px;border-radius:5px;background:linear-gradient(90deg,var(--nc3),#f3f0e8 50%,var(--nf3))}
+
+/* readout */
+.readout{position:sticky;top:76px}
+.readout h3{font:600 1.08rem/1.3 var(--sans)}
+.readout .where{font-size:.92rem;color:var(--sub);margin-top:2px}
+.readout .where b{color:var(--ink);font-size:1.05rem}
+.bignum{display:flex;align-items:baseline;gap:12px;margin:14px 0 4px;flex-wrap:wrap}
+.bignum b{font:600 clamp(42px,5vw,64px)/1 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bignum span{font-size:.92rem;color:var(--sub);max-width:24ch;line-height:1.3}
+.verdict{font-weight:650;font-size:.98rem}
+.gapviz{width:100%;height:auto;display:block;margin:14px 0 6px}
+.scores{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:10px}
+.scores th,.scores td{padding:7px 0;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+.scores th:first-child,.scores td:first-child{text-align:left}
+.scores thead th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.scores tr.gap td{font-weight:700}
+.ci{margin-top:10px}
+.define{margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+
+/* small multiples */
+.multiples{margin-top:34px}
+.multiples h3{font:600 1rem/1.3 var(--sans)}
+.mini-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);margin-top:12px}
+.mini{border:0;background:none;padding:6px;border-radius:10px;text-align:left}
+.mini:hover{background:#ece9e0}
+.mini[aria-pressed=true]{background:var(--card);box-shadow:0 0 0 2px var(--ink)}
+.mini .mb{display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #d4cebd}
+.mini .mb i{aspect-ratio:1;display:block}
+.mini .mb i.sel{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.mini .ml{display:flex;flex-direction:column;gap:0;line-height:1.3;margin-top:6px;font-size:.8rem}
+.mini .ml span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .ml b{font-variant-numeric:tabular-nums}
+.controls-panel{margin-top:22px;padding:16px 18px;border:1px dashed #c9c3b2;border-radius:12px;display:grid;gap:12px}
+.controls-panel[hidden]{display:none}
+.slider-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--ink)}
+
+/* experiment */
+.pipeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:26px;position:relative}
+.pipeline::before{content:"";position:absolute;left:3%;right:3%;top:27px;height:2px;background:var(--rule);z-index:0}
+.layer{position:relative;z-index:1;border:1.5px solid #cfc9b8;background:var(--card);border-radius:12px;padding:7px 9px 5px;display:flex;flex-direction:column;gap:1px;text-align:center}
+.layer .nm{font-size:.86rem;font-weight:600;line-height:1.2}
+.layer .val{font:600 1.25rem/1.15 var(--serif);font-variant-numeric:tabular-nums;color:#a9a493}
+.layer.on{border-color:var(--ink);background:#ece9e0}
+.layer.on .val{color:var(--ink)}
+.layer input[type=range]{margin:2px 0 0;height:18px}
+.layer .ticks{display:flex;justify-content:space-between;margin:0 -3px}
+.layer .ticks button{border:0;background:none;padding:0 2px;min-width:20px;font-size:.68rem;color:var(--faint);line-height:1.3;border-radius:4px}
+.layer .ticks button:hover{color:var(--ink);background:#e2ded3}
+.layer .ticks button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.board-wrap.unmeasured::after{content:"Not measured";position:absolute;inset:0;display:grid;place-items:center;font:600 1.5rem/1 var(--serif);color:var(--sub);background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 12px,rgba(0,0,0,.035) 12px 24px);pointer-events:none}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.metrics .metric{margin-top:0}
+.metric .hint{font-size:.76rem;color:var(--faint);margin-top:1px}
+.countbig.yn b{font-size:clamp(28px,2.4vw,36px);white-space:nowrap}
+.pcts{font-size:.92rem;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.msub{font-size:.86rem;color:var(--sub);margin-top:3px;font-variant-numeric:tabular-nums}
+.unmeasured-note{margin-top:14px;padding:12px 14px;border:1px dashed #b9b4a6;border-radius:10px;color:var(--sub);font-size:.95rem}
+.flowlabels #measured-tag{text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:650;color:var(--sub)}
+.flowlabels #measured-tag.no{color:var(--nc3)}
+.flowlabels{display:flex;justify-content:space-between;font-size:.74rem;color:var(--faint);margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+.exp-controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:18px}
+.chipbtn{border:1px solid #cfc9b8;background:var(--card);border-radius:999px;padding:6px 14px;font-size:.86rem;min-height:36px}
+.chipbtn:hover{border-color:var(--ink)}
+.chipbtn[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.narration{margin-top:0;min-height:3.2em;font:500 clamp(17px,1.5vw,20px)/1.45 var(--serif);max-width:58ch;border-left:3px solid var(--ink);padding-left:14px}
+.experiment-note{margin-top:8px}
+
+/* notes */
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);margin-top:28px}
+.notes-grid h3{font:600 1.05rem/1.3 var(--sans);margin-bottom:8px}
+.notes-grid ul{margin:0;padding-left:1.1em;color:var(--sub)}
+.notes-grid li{margin:6px 0}
+details.method{margin-top:30px;border-top:1px solid var(--rule);padding-top:14px}
+details.method summary{cursor:pointer;font-weight:650}
+details.method p{color:var(--sub);max-width:75ch;margin-top:10px;font-size:.94rem}
+footer{max-width:1180px;margin:auto;padding:24px clamp(16px,4vw,40px) 60px;font-size:.8rem;color:var(--faint)}
+
+@media (max-width:900px){
+  .hero,.stage,.behavior-foot,.notes-grid,.scene-head{grid-template-columns:1fr}
+  .scene-head .lede{margin-top:14px}
+  .readout{position:static}
+  .brand{display:none}
+  .chapters{margin-left:0}
+}
+@media (max-width:640px){
+  .waffles{grid-template-columns:1fr}
+  .mini-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mini .ml{flex-direction:column;gap:0;line-height:1.25}
+  .pipeline{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pipeline::before{display:none}
+  .chapters a{padding:6px 8px;font-size:.8rem}
+  .chapters a span{display:none}
+  .chapters a b{margin-right:0;color:inherit}
+  .sq .v{font-size:10px}
+  .sq .v.tr{right:5px;top:5px}.sq .v.tl{left:5px;top:5px}.sq .v.br{right:5px;bottom:5px}.sq .v.bl{left:5px;bottom:5px}
+  .sq .pc{font-size:22px}
+  .sq[aria-pressed=true]::after{border-width:2px}
+  .below-board{padding-left:0}
+  .bar-in{gap:10px}
+}
+/* desktop presentation: one chapter per screen, snapped like slides */
+:root{--barh:52px}
+.controls-inline{display:inline-flex;align-items:center;gap:10px}
+.controls-inline[hidden]{display:none}
+.controls-inline input{width:180px}
+.takeaway{font:500 clamp(17px,1.35vw,21px)/1.4 var(--serif);border-left:3px solid var(--ink);padding-left:14px;max-width:62ch}
+.notes-actions{display:flex;gap:18px;align-items:center;margin-top:30px;padding-top:14px;border-top:1px solid var(--rule);flex-wrap:wrap}
+.scene-foot{font-size:.8rem;color:var(--faint);margin-top:18px}
+.scene:focus{outline:none}
+.metric{margin-top:12px}
+.mlabel{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.countbig{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:6px 0 2px}
+.countbig b{font:600 clamp(40px,4.2vw,58px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.countbig b span{font:inherit}
+.countbig > span{font-size:.92rem;color:var(--sub);line-height:1.3}
+.flips{font-weight:650;font-size:.95rem;margin-top:4px}
+.metric2{margin-top:10px;font-size:.92rem;color:var(--sub);border-top:1px solid var(--rule);padding-top:8px}
+.metric2 b{color:var(--ink);font-variant-numeric:tabular-nums}
+.movekey .linkbtn{padding:0;font-size:.8rem}
+html.dlg-open{overflow:hidden}
+dialog.method{max-width:min(780px,92vw);max-height:84vh;border:1px solid var(--rule);border-radius:14px;padding:26px 30px;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog.method::backdrop{background:rgba(28,35,33,.45)}
+dialog.method h3{font:600 1.3rem/1.3 var(--serif);margin-bottom:6px}
+dialog.method p{color:var(--sub);margin-top:10px;font-size:.95rem}
+dialog.method .close{float:right;margin:-6px -8px 0 0}
+.presets-wrap{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pipeline-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;margin-top:16px}
+.pipeline-row .pipeline{margin-top:0}
+.allclear{display:flex;flex-direction:column;gap:6px}
+.allclear .chipbtn{min-height:25px;padding:3px 14px}
+@media (min-width:901px){
+  html{scroll-snap-type:y mandatory}
+  .bar{height:var(--barh)}
+  .bar-in{height:calc(var(--barh) - 1px);padding-top:0;padding-bottom:0}
+  main{padding-bottom:0}
+  .scene{min-height:calc(100vh - var(--barh));scroll-margin-top:var(--barh);scroll-snap-align:start;scroll-snap-stop:always;
+    display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,2.6vh,36px) 0;border-bottom:0}
+  .readout{position:static}
+  /* boards are sized by window height so each chapter stays one frame */
+  #experiment .frame{max-width:calc((94vh - 640px)*2 + 22px)}
+}
+@media (min-width:1500px){main,.bar-in{max-width:1360px}}
+@media (min-width:901px) and (max-height:1000px){
+  h2{font-size:38px}
+  .narration{font-size:17px}
+  .metric2{font-size:.86rem;margin-top:6px;padding-top:6px}
+  .metric{margin-top:6px}
+  .readout .ci{margin-top:6px}
+  .countbig b{font-size:46px}
+  .scores th,.scores td{padding:4px 0}
+  .bignum{margin:8px 0 2px}.bignum b{font-size:48px}
+  .gapviz{margin:8px 0 2px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sq,.toggle{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#behavior">Skip to the story</a>
+<div class="bar"><div class="bar-in">
+  <span class="brand">Maia-2 &middot; Phase II &middot; AI-aided pair</span>
+  <nav class="chapters" aria-label="Chapters">
+    <a href="#top"><b>0</b><span>Question</span></a>
+    <a href="#behavior"><b>1</b><span>Behavior</span></a>
+    <a href="#experiment"><b>2</b><span>Experiment</span></a>
+    <a href="#notes"><b>3</b><span>Limits</span></a>
+  </nav>
+</div></div>
+
+<main>
+<!-- 0. Question -->
+<section class="scene" id="top" aria-labelledby="h-top">
+  <div class="hero">
+    <div>
+      <p class="kicker">From Phase I to Phase II</p>
+      <h1 id="h-top">Maia-2 reaches for the kingside knight.</h1>
+      <p class="dek">Maia-2 predicts which move a human of a given rating will play. In Phase I we saw it predict knight moves far more often than people actually play them in the first moves of a game. Here we take one sharp case, <b class="nf3">Nf3</b> versus <b class="nc3">Nc3</b>, and look inside the network.</p>
+      <a class="start-link" href="#behavior">Start with the behavior <span aria-hidden="true">&darr;</span></a>
+    </div>
+    <figure class="context" aria-labelledby="ctx-title">
+      <h3 id="ctx-title">The knight excess is an early-opening effect</h3>
+      <p class="small">How much more often Maia's top move is a knight move than the player's move, by ply. Blitz games, 95% game-bootstrap intervals.</p>
+      <div id="ctx-chart"></div>
+      <p class="tiny note" id="ctx-note"></p>
+    </figure>
+  </div>
+</section>
+
+<!-- 1. Behavior -->
+<section class="scene" id="behavior" aria-labelledby="h-behavior">
+  <p class="kicker"><i>1</i>The behavior</p>
+  <div class="scene-head">
+  <h2 id="h-behavior">Same 128 positions. Players split evenly; Maia picks Nf3.</h2>
+  <p class="lede" id="behavior-lede"></p>
+  </div>
+  <div class="waffles">
+    <figure class="waffle" aria-labelledby="w-human">
+      <h3 id="w-human">What the players chose</h3>
+      <div class="counts" id="human-counts"></div>
+      <div class="grid128" id="human-grid" role="img"></div>
+    </figure>
+    <figure class="waffle" aria-labelledby="w-maia">
+      <h3 id="w-maia">Maia's top move</h3>
+      <div class="counts" id="maia-counts"></div>
+      <div class="grid128" id="maia-grid" role="img"></div>
+    </figure>
+  </div>
+  <div class="behavior-foot">
+    <p class="callout" id="h2h"></p>
+    <aside class="example" aria-labelledby="ex-title">
+      <span class="tag">One example, not a sample</span>
+      <h3 id="ex-title" style="font:600 1rem/1.3 var(--sans)">The starting board, both players rated 1500</h3>
+      <p class="small" id="ex-sub"></p>
+      <div id="ex-bars"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- 2. Experiment: the edit example and the layer test share one board -->
+<section class="scene" id="experiment" aria-labelledby="h-experiment">
+  <p class="kicker"><i>2</i>The experiment</p>
+  <div class="scene-head">
+  <h2 id="h-experiment">Edit the knight's home square, and Nf3 loses its edge over Nc3.</h2>
+  <p class="lede">Maia gives every legal move a raw score, called a <span class="term">logit</span>. Each square on the board is a separate experiment: the network's activations at that one square are edited in <b>every layer set above 0%</b>, each at its own strength, in one forward pass, and the same positions are run again.</p>
+  </div>
+
+  <div class="toolbar">
+    <span><span class="ctl-label">Positions</span><span class="seg" role="group" aria-label="Position set" data-cohort-seg></span></span>
+    <span class="presets-wrap"><span class="ctl-label">Guided</span><span class="presets" id="presets"></span></span>
+  </div>
+
+  <div class="pipeline-row">
+    <div>
+      <div class="pipeline" id="layers3" role="group" aria-label="Edit strength for each CNN layer"></div>
+      <div class="flowlabels"><span aria-hidden="true">board input</span><span id="measured-tag" aria-live="polite"></span><span aria-hidden="true">to attention</span></div>
+    </div>
+    <div class="allclear">
+      <button class="chipbtn" type="button" id="clear-btn">No edit</button>
+    </div>
+  </div>
+  <div class="stage" style="margin-top:14px">
+    <div>
+      <div class="frame"><div class="ranks" aria-hidden="true"><span>4</span><span>3</span><span>2</span><span>1</span></div>
+      <div class="board-wrap">
+        <div class="board" id="board3" role="grid" aria-label="Edit map, mover's ranks 1 to 4. Each square is one experiment across the selected layers."></div>
+        <svg class="arrows" id="arrows3" viewBox="0 0 800 400" aria-hidden="true"></svg>
+      </div>
+      <div class="files" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div></div>
+      <div class="below-board">
+        <div class="movekey"><span><i style="background:var(--nf3)"></i><b>Nf3</b>&nbsp;g1&rarr;f3</span><span><i style="background:var(--nc3)"></i><b>Nc3</b>&nbsp;b1&rarr;c3</span><button class="linkbtn" type="button" id="arrows-btn" aria-pressed="true">Hide arrows</button></div>
+        <div class="ramp" aria-hidden="true"><span>toward Nc3</span><i></i><span>toward Nf3</span></div>
+      </div>
+      <p class="tiny" id="board3-cap" style="margin-top:8px"></p>
+    </div>
+    <div class="readout">
+      <p class="narration" id="narration" aria-live="polite"></p>
+      <div id="readout3" aria-live="polite" style="margin-top:14px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Limits -->
+<section class="scene" id="notes" aria-labelledby="h-notes" style="border-bottom:0">
+  <p class="kicker"><i>3</i>What this shows, and what it does not</p>
+  <h2 id="h-notes">A place where the preference can be moved, not the reason it exists.</h2>
+  <div class="notes-grid">
+    <div>
+      <h3>Shows</h3>
+      <ul>
+        <li id="shows-count"></li>
+        <li>Editing g1 pushes the mean Nf3 vs Nc3 gap toward Nc3, and editing b1 pushes it toward Nf3, at every CNN layer.</li>
+        <li>Repeating the edit in more layers adds only a little once one layer is edited at full strength.</li>
+        <li>In these early blitz positions, Maia picks Nf3 as its top move much more often than players do.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Does not show</h3>
+      <ul>
+        <li>Why Maia learned to prefer Nf3, or that an edit would make predictions more human.</li>
+        <li>That other squares do not matter. Only the mover's ranks 1 to 4 are drawn.</li>
+        <li>Anything about attention. Maia's attention operates over 8 CNN feature maps, not board squares, so raw attention is not used here.</li>
+        <li id="notshow-top"></li>
+        <li>Win chances or probability drops. Counts are numbers of positions, and the 0 to 100% strengths describe how strongly an activation is blended toward a reference inside the network.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="notes-actions">
+    <button class="chipbtn" type="button" id="method-btn" aria-haspopup="dialog" aria-controls="method-dlg">Method and data</button>
+    <span class="small">Earlier views: <a href="knight_explorer_presentation_v2_four_frames.html">v2 (50/100% only)</a>, <a href="knight_explorer_presentation_v1_five_chapters.html">five-chapter version</a>, <a href="knight_story_layers.html">layer explorer</a>, <a href="knight_story.html">two-layer story</a>, <a href="knight_explorer.html">full-board explorer</a>.</span>
+  </div>
+  <p class="scene-foot">Data: Lichess June 2024 blitz games (Phase I dataset), shipped Maia-2 blitz checkpoint, seed <span id="seed"></span>. All numbers are precomputed and embedded. This page runs offline and makes no network requests.</p>
+</section>
+</main>
+
+<dialog class="method" id="method-dlg" aria-labelledby="method-title">
+    <button class="linkbtn close" type="button" id="method-close">Close</button>
+    <h3 id="method-title">Method and data</h3>
+    <p id="method-data"></p>
+    <p><b>Edit.</b> At the chosen layer, the activation at one square, in every channel, is blended toward the average of the other 63 squares of the same feature map: 0% leaves it unchanged, 50% moves it halfway, and 100% replaces it. In the experiment each of the seven CNN layers has its own strength (0, 25, 50, 75 or 100%), always at the same square; 0% means that layer is not edited. Each later layer sees the real output of the earlier edits, because all edits happen in one forward pass. No weights are changed. Combined maps come from these joint passes, not from adding single-layer results.</p>
+    <p id="method-counts"></p>
+    <p><b>Scores.</b> The table shows the mean Nf3 and Nc3 logits over the position set, before and after the edit; the counts above it come from each position separately. Where the original layer data has the exact setting (one layer, or several layers at 50% or 100%), its scores are shown unchanged; other settings use the scores from the same measured passes as their counts. The gap is Nf3 minus Nc3, and a change is gap after minus gap before. One color scale (<span id="scale-text"></span>) is used on every board and chart. The 95% intervals resample the 128 games and are available for single-layer edits on g1, b1, f3 and c3.</p>
+    <p><b>Frame.</b> Boards face the side to move. For Black, the position is mirrored, so "g1" means Black's g8 square. In the 128-position view the other pieces vary from position to position; only the knights on b1 and g1 are present in every position.</p>
+    <p><b>Scope.</b> This page covers only our AI-aided pair's Phase II analysis. The other pair's results and the team's reflection are not included. Earlier views remain available: <a href="knight_story_layers.html">knight_story_layers.html</a> (previous layer explorer), <a href="knight_story.html">knight_story.html</a> (independent squares at two layers) and <a href="knight_explorer.html">knight_explorer.html</a> (full board, five strengths).</p>
+</dialog>
+
+<script type="application/json" id="story-data">__STORY_DATA__</script>
+<script type="application/json" id="context-data">__CONTEXT_DATA__</script>
+<script type="application/json" id="mix-data">__MIX_DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('story-data').textContent);
+const CTX=JSON.parse(document.getElementById('context-data').textContent);
+const $=id=>document.getElementById(id);
+const LAYER_NAMES=['Stem','Block 1','Block 2','Block 3','Block 4','Block 5','Last CNN map'];
+const LAYER_SHORT=['Stem','B1','B2','B3','B4','B5','Last'];
+const SQ={a1:0,b1:1,c3:18,f3:21,g1:6};
+const KEY=[6,1,21,18];
+// value-label corner per square, chosen so the g1-f3 and b1-c3 arrows never cover a number
+const VPOS={6:'br',1:'bl',21:'tl',18:'tr',13:'tl',14:'tr',9:'tl',10:'tr'};
+const M='−';
+const name=s=>'abcdefgh'[s%8]+(Math.floor(s/8)+1);
+const gapOf=v=>v[0]-v[1];
+const fmt=(x,d=2)=>{const r=Number(x).toFixed(d);return (Math.abs(x)<0.5*Math.pow(10,-d))?(0).toFixed(d):(x<0?M+r.slice(1):r);};
+const sgn=(x,d=2)=>{if(Math.abs(x)<0.5*Math.pow(10,-d))return (0).toFixed(d);return (x>0?'+':M)+Math.abs(x).toFixed(d);};
+const pct=x=>Math.round(100*x)+'%';
+const STR=D.strengths; // single-layer strengths
+
+// one colour scale for every board and chart
+const SCALE=(()=>{let m=0;for(const c of Object.values(D.cohorts)){const b=gapOf(c.base);
+  for(const l of D.layers)for(const s of c.layers[l].after)for(const v of s)m=Math.max(m,Math.abs(gapOf(v)-b));
+  for(const mk of c.layerMaps)for(const s of mk)for(const v of s)m=Math.max(m,Math.abs(gapOf(v)-b));}
+  return Math.ceil(m*2)/2;})();
+
+const state={cohort:'early',arrows:true,str:[0,0,0,0,0,0,0],sq3:6,preset:null};
+const C=()=>D.cohorts[state.cohort];
+
+function mix(a,b,t){return a.map((x,i)=>Math.round(x+(b[i]-x)*t));}
+const LT=[240,237,228],DK=[226,221,207],TF3=[15,110,94],TC3=[180,83,42];
+function heat(v,s){const base=((s%8)+Math.floor(s/8))%2?LT:DK;const t=Math.min(1,Math.abs(v)/SCALE);return {bg:'rgb('+mix(base,v>=0?TF3:TC3,t).join(',')+')',hot:t>0.55};}
+function dirWord(ch){return Math.abs(ch)<0.005?'no change':ch>0?'toward Nf3':'toward Nc3';}
+function dirClass(ch){return Math.abs(ch)<0.005?'':ch>0?'nf3':'nc3';}
+
+/* ---------- context chart (Phase I motivation) ---------- */
+function contextChart(){
+  const rows=CTX.byPly, W=480,H=210,pl=30,pr=6,pt=12,pb=26, max=100;
+  const bw=(W-pl-pr)/rows.length, y=v=>pt+(H-pt-pb)*(1-Math.max(0,v)/max), y0=y(0);
+  let g='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Knight-move excess of Maia over players by ply in blitz games: about 96 points at ply 0 and 88 at ply 1, near zero from ply 4 on.">';
+  for(const t of [0,50,100]) g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="#e2dfd5"/><text x="'+(pl-6)+'" y="'+(y(t)+4)+'" font-size="12" text-anchor="end" fill="#8a918c">'+t+'</text>';
+  rows.forEach((r,i)=>{const x=pl+i*bw+bw*.16,w=bw*.68,early=r.ply<=3,hv=Math.max(0,r.excess);
+    g+='<rect x="'+x.toFixed(1)+'" y="'+y(hv).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+Math.max(1,y0-y(hv)).toFixed(1)+'" rx="1.5" fill="'+(early?'#1c2321':'#b9b4a6')+'"><title>Ply '+r.ply+': '+sgn(r.excess,1)+' points (95% interval '+fmt(r.lo,1)+' to '+fmt(r.hi,1)+')</title></rect>';
+    if(r.ply%4===0||r.ply===23) g+='<text x="'+(x+w/2).toFixed(1)+'" y="'+(H-8)+'" font-size="12" text-anchor="middle" fill="#8a918c">'+r.ply+'</text>';});
+  const xa=pl+4*bw+4;
+  g+='<text x="'+xa+'" y="'+(y(80))+'" font-size="13" fill="#1c2321" font-weight="650">+'+Math.round(rows[0].excess)+' points at ply 0,</text>';
+  g+='<text x="'+xa+'" y="'+(y(80)+17)+'" font-size="13" fill="#1c2321" font-weight="650">+'+Math.round(rows[1].excess)+' at ply 1</text>';
+  g+='<text x="'+xa+'" y="'+(y(80)+36)+'" font-size="12" fill="#59625d">near zero from ply 4 on</text>';
+  $('ctx-chart').innerHTML=g+'</svg>';
+  $('ctx-note').textContent='Percentage points: Maia’s top-1 knight rate minus the players’ knight rate at each ply (0 = White’s first move), over '+CTX.nGames.toLocaleString('en')+' blitz games. Phase II reproduction of the Phase I finding.';
+}
+
+/* ---------- 1. behavior ---------- */
+function waffle(el,counts,label){
+  const [f,c]=counts,n=C0().n; let h='';
+  for(let i=0;i<n;i++) h+='<i class="'+(i<f?'f':i<f+c?'c':'')+'"></i>';
+  el.innerHTML=h; el.setAttribute('aria-label',label+': Nf3 '+f+', Nc3 '+c+', other moves '+(n-f-c)+' of '+n+' positions');
+}
+function counts(el,[f,c],n){
+  el.innerHTML='<span><b class="nf3 num">'+f+'</b>Nf3</span><span><b class="nc3 num">'+c+'</b>Nc3</span><span><b class="num" style="color:#9a968a">'+(n-f-c)+'</b>other moves</span>';
+}
+const C0=()=>D.cohorts.early;
+function behavior(){
+  const e=C0(), s=D.cohorts.start;
+  $('behavior-lede').textContent='Each dot is one position from a different blitz game, plies 1–9, in which both Nf3 and Nc3 were legal. Players and Maia see the same '+e.n+' boards.';
+  counts($('human-counts'),e.human,e.n); counts($('maia-counts'),e.top,e.n);
+  waffle($('human-grid'),e.human,'What the players chose'); waffle($('maia-grid'),e.top,'Maia’s top move');
+  $('h2h').innerHTML='Comparing only these two moves, Maia scores <b class="nf3">Nf3</b> above <b class="nc3">Nc3</b> in <b class="num">'+e.headToHead+' of '+e.n+'</b> positions, while players chose them equally often.';
+  $('ex-sub').textContent='Maia’s probability for each move on this single fixed board. No human frequency applies.';
+  $('ex-bars').innerHTML=['Nf3','Nc3'].map((m,i)=>'<div class="pbar"><b class="'+(i?'nc3':'nf3')+'" style="text-align:left">'+m+'</b><span class="track"><i style="width:'+(100*s.modelProbability[i]).toFixed(1)+'%;background:var(--'+(i?'nc3':'nf3')+')"></i></span><b>'+(100*s.modelProbability[i]).toFixed(1)+'%</b></div>').join('');
+}
+
+/* ---------- shared board ---------- */
+const START_PIECES={0:'♖',1:'♘',2:'♗',3:'♕',4:'♔',5:'♗',6:'♘',7:'♖'};
+for(let i=8;i<16;i++)START_PIECES[i]='♙';
+function pieceAt(s){if(state.cohort==='start')return START_PIECES[s]||'';return (s===1||s===6)?'♘':'';}
+
+function makeBoard(el,onPick){
+  const cells=[];
+  for(let r=3;r>=0;r--)for(let f=0;f<8;f++){
+    const s=r*8+f,b=document.createElement('button');
+    b.type='button';b.className='sq';b.dataset.sq=s;b.setAttribute('role','gridcell');b.tabIndex=-1;
+    b.innerHTML='<span class="pc" aria-hidden="true"></span><span class="v '+(VPOS[s]||'tr')+'"></span>';
+    b.addEventListener('click',()=>onPick(s));
+    b.addEventListener('keydown',ev=>{
+      const off={ArrowLeft:-1,ArrowRight:1,ArrowUp:8,ArrowDown:-8}[ev.key];
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();onPick(s);return;}
+      if(off===undefined)return; ev.preventDefault();
+      const n=s+off; if(n<0||n>31||(Math.abs(off)===1&&Math.floor(n/8)!==Math.floor(s/8)))return;
+      onPick(n); el.querySelector('[data-sq="'+n+'"]').focus({preventScroll:true});});
+    el.append(b);cells[s]=b;}
+  return cells;
+}
+function paintBoard(cells,changes,selected,context,extra){
+  for(let s=0;s<32;s++){
+    const b=cells[s],v=changes[s],h=heat(v,s);
+    b.style.backgroundColor=h.bg; b.classList.toggle('hot',h.hot);
+    b.setAttribute('aria-pressed',String(s===selected)); b.tabIndex=(s===selected)?0:-1;
+    b.querySelector('.pc').textContent=pieceAt(s);
+    b.querySelector('.v').textContent=(KEY.includes(s)||s===selected)?sgn(v):'';
+    b.setAttribute('aria-label',name(s)+(pieceAt(s)?' (piece)':'')+': editing here '+context+' changes the mean Nf3 minus Nc3 gap by '+sgn(v)+' ('+dirWord(v)+')'+(extra?extra(s):''));
+  }
+}
+function drawArrows(svg,show){
+  if(!show){svg.innerHTML='';return;}
+  const c=s=>[(s%8)*100+50,(3-Math.floor(s/8))*100+50];
+  const arrow=(a,b,col,id)=>{const [x1,y1]=c(a),[x2,y2]=c(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    const sx=x1+ux*40,sy=y1+uy*40,ex=x2-ux*34,ey=y2-uy*34,hx=ex-ux*34,hy=ey-uy*34,px=-uy,py=ux;
+    return '<g opacity=".62"><line x1="'+sx.toFixed(1)+'" y1="'+sy.toFixed(1)+'" x2="'+hx.toFixed(1)+'" y2="'+hy.toFixed(1)+'" stroke="'+col+'" stroke-width="15" stroke-linecap="round"/>'+
+      '<polygon points="'+ex.toFixed(1)+','+ey.toFixed(1)+' '+(hx+px*22).toFixed(1)+','+(hy+py*22).toFixed(1)+' '+(hx-px*22).toFixed(1)+','+(hy-py*22).toFixed(1)+'" fill="'+col+'" data-move="'+id+'"/></g>';};
+  svg.innerHTML=arrow(6,21,'#0f6e5e','nf3')+arrow(1,18,'#b4532a','nc3');
+}
+
+/* ---------- readout ---------- */
+function gapViz(before,after){
+  const W=320,H=74,lim=Math.max(7,Math.ceil(Math.max(Math.abs(before),Math.abs(after))+0.5)),x=v=>18+(W-36)*(v+lim)/(2*lim),ch=after-before,col=Math.abs(ch)<0.005?'#59625d':ch>0?'#0f6e5e':'#b4532a';
+  let g='<svg class="gapviz" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Gap moves from '+sgn(before)+' to '+sgn(after)+'">';
+  g+='<rect x="'+x(-lim)+'" y="28" width="'+(x(0)-x(-lim))+'" height="10" fill="#f5e1d6"/><rect x="'+x(0)+'" y="28" width="'+(x(lim)-x(0))+'" height="10" fill="#d7ebe5"/>';
+  g+='<line x1="'+x(0)+'" x2="'+x(0)+'" y1="22" y2="44" stroke="#1c2321" stroke-width="1.2"/>';
+  g+='<text x="'+x(-lim)+'" y="62" font-size="11" fill="#b4532a">Nc3 ahead</text><text x="'+x(lim)+'" y="62" font-size="11" text-anchor="end" fill="#0f6e5e">Nf3 ahead</text><text x="'+x(0)+'" y="62" font-size="11" text-anchor="middle" fill="#8a918c">0</text>';
+  if(Math.abs(ch)>=0.005){const dir=ch>0?1:-1;g+='<line x1="'+x(before)+'" x2="'+(x(after)-dir*6)+'" y1="33" y2="33" stroke="'+col+'" stroke-width="3"/><polygon points="'+x(after)+',33 '+(x(after)-dir*8)+',27 '+(x(after)-dir*8)+',39" fill="'+col+'"/>';}
+  g+='<circle cx="'+x(before)+'" cy="33" r="5.5" fill="#fff" stroke="#1c2321" stroke-width="2"/><text x="'+x(before)+'" y="16" font-size="11" text-anchor="middle" fill="#59625d">before</text>';
+  if(Math.abs(ch)>=0.005)g+='<text x="'+x(after)+'" y="16" font-size="11" text-anchor="middle" fill="'+col+'" font-weight="700">after</text>';
+  return g+'</svg>';
+}
+function readout(el,title,where,before,after,ci,extra,compact){
+  const gb=gapOf(before),ga=gapOf(after),ch=ga-gb;
+  const flip=(gb>0&&ga<0)?' Nc3 now scores higher.':(gb<0&&ga>0)?' Nf3 now scores higher.':'';
+  const verdict=Math.abs(ch)<0.005?'No change: same scores as the unedited model.':'The gap moves '+dirWord(ch)+'.'+flip;
+  el.innerHTML='<h3>'+title+'</h3><p class="where">'+where+'</p>'+
+   '<div class="bignum"><b class="'+dirClass(ch)+'" data-k="change">'+sgn(ch)+'</b><span>change in the Nf3 '+M+' Nc3 gap, in logits</span></div>'+
+   '<p class="verdict '+dirClass(ch)+'" data-k="verdict">'+verdict+'</p>'+(compact?'':gapViz(gb,ga))+
+   '<table class="scores"><thead><tr><th>Logit</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>'+
+   ['Nf3','Nc3'].map((m,i)=>'<tr><td class="'+(i?'nc3':'nf3')+'"><b>'+m+'</b></td><td data-k="before'+i+'">'+fmt(before[i])+'</td><td data-k="after'+i+'">'+fmt(after[i])+'</td><td>'+sgn(after[i]-before[i])+'</td></tr>').join('')+
+   '<tr class="gap"><td>Gap</td><td data-k="gapBefore">'+sgn(gb)+'</td><td data-k="gapAfter">'+sgn(ga)+'</td><td>'+sgn(ch)+'</td></tr></tbody></table>'+
+   (ci?'<p class="small ci" data-k="ci">95% interval over games for the gap change: '+sgn(ci[0])+' to '+sgn(ci[1])+'.</p>':'')+(extra||'');
+}
+
+/* ---------- cohort controls ---------- */
+function cohortSegs(){
+  for(const seg of document.querySelectorAll('[data-cohort-seg]')){
+    seg.innerHTML='';
+    [['early','128 early blitz positions'],['start','Starting board']].forEach(([k,lab])=>{
+      const b=document.createElement('button');b.type='button';b.textContent=lab;b.dataset.cohort=k;
+      b.addEventListener('click',()=>{state.cohort=k;render();});seg.append(b);});
+  }
+}
+function syncCohort(){for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));}
+
+/* ---------- measured per-layer strengths: a separate payload (p2_09) ---------- */
+const X=JSON.parse(document.getElementById('mix-data').textContent);
+const XI=new Map(X.codes.map((c,i)=>[c,i]));
+const SV=X.strengths;                                   // [0, .25, .5, .75, 1]
+const P=d=>Math.round(100*SV[d])+'%';
+const codeOf=a=>a.reduce((t,d,j)=>t+d*Math.pow(5,j),0);
+const onLayers=a=>a.map((d,j)=>d?j:-1).filter(j=>j>=0);
+function baseCounts(){const b=X.cohorts[state.cohort].base;return {above:b[0],toNc3:0,toNf3:0,nf3Top:b[3],nc3Top:b[4]};}
+// Exactly the displayed configuration, or null. Nothing is interpolated or substituted.
+function lookup(a,s){
+  const c=C(),xc=X.cohorts[state.cohort],code=codeOf(a);
+  if(code===0)return Object.assign(baseCounts(),{after:c.base});
+  const i=XI.get(code);if(i===undefined)return null;
+  const o=(i*32+s)*6,r=xc.data,k={above:r[o],toNc3:r[o+1],nf3Top:r[o+2],nc3Top:r[o+3]};
+  k.toNf3=k.above-xc.base[0]+k.toNc3;
+  const on=onLayers(a),u=on.every(j=>a[j]===a[on[0]]);
+  if(on.length===1)k.after=c.layers[D.layers[on[0]]].after[a[on[0]]][s];               // original single-layer sweep
+  else if(u&&(a[on[0]]===2||a[on[0]]===4))k.after=c.layerMaps[on.reduce((m,j)=>m|1<<j,0)][a[on[0]]===4?1:0][s]; // original joint maps
+  else k.after=[r[o+4]/1000,r[o+5]/1000];                                           // p2_09 means, same passes as the counts
+  return k;
+}
+const share=(k,n)=>(100*k/n).toFixed(1)+'%';
+const pp=(k0,k1,n)=>sgn(100*(k1-k0)/n,1)+' pp';
+const yn=b=>b?'yes':'no';
+const AR=' &rarr; ';
+
+/* ---------- 2. experiment ---------- */
+let cells3,cards=[];
+const PRESETS=[
+  {id:'one',label:'Edit g1 at Block 3',str:[0,0,0,4,0,0,0]},
+  {id:'early-half',label:'Three early layers at 50%',str:[2,2,2,0,0,0,0]},
+  {id:'all-full',label:'All seven at 100%',str:[4,4,4,4,4,4,4]},
+  {id:'ramp-in',label:'Ramp 25→100%',str:X.presets['ramp-in']},
+  {id:'b3-plus-quarter',label:'Block 3 100% + rest 25%',str:X.presets['b3-plus-quarter']},
+];
+const B3=[0,0,0,4,0,0,0];
+function gapChange(a,s){const k=lookup(a,s);return k?gapOf(k.after)-gapOf(C().base):null;}
+function phrase(k){const n=C().n;
+  return n===1?'Nf3 is '+(k.nf3Top?'still':'no longer')+' the top legal move and '+(k.above?'still outranks':'no longer outranks')+' Nc3'
+    :'Nf3 is the top legal move in '+k.nf3Top+' of '+n+' positions and outranks Nc3 in '+k.above;}
+function narrate(){
+  const c=C(),n=c.n,one=n===1,b0=baseCounts(),a=state.str,p=state.preset,s=state.sq3;
+  if(codeOf(a)===0)return one
+    ?'Before any edit, on the starting board Nf3 is Maia’s top legal move and outranks Nc3 (gap '+sgn(gapOf(c.base))+'). Press Edit g1 at Block 3.'
+    :'Before any edit, Nf3 is Maia’s top legal move in '+b0.nf3Top+' of '+n+' positions, and it outranks Nc3 in '+b0.above+'. Press Edit g1 at Block 3 to rerun the same positions with the edit.';
+  const k=lookup(a,s);
+  if(!k)return 'This exact mix of strengths was not measured, so nothing is shown for it. Use at most three layers with different strengths, one shared strength for any number of layers, or a preset.';
+  const kb=lookup(B3,6);
+  if(p==='one')return one
+    ?'Replacing g1 at Block 3 moves the starting-board gap from '+sgn(gapOf(c.base))+' to '+sgn(gapOf(k.after))+': '+phrase(k)+'. One board, not a rate.'
+    :'Replacing g1 at Block 3: Nf3 is now the top legal move in '+k.nf3Top+' of '+n+' positions (was '+b0.nf3Top+') and outranks Nc3 in only '+k.above+' (was '+b0.above+'). What flips is the two moves’ relative score, not a probability.';
+  if(p==='early-half'){const k1=lookup([0,0,0,2,0,0,0],6);
+    return 'Half strength in Stem, Block 1 and Block 2: '+phrase(k)+'. Block 3 alone at 50%: '+(one?(k1.above?'Nf3 still outranks Nc3':'Nc3 now outranks Nf3'):k1.nf3Top+' and '+k1.above)+'.';}
+  if(p==='all-full'){const all=gapChange(a,6),o=gapChange(B3,6);
+    return 'All seven at 100%: '+phrase(k)+(one?'':' (Block 3 alone: '+kb.nf3Top+' and '+kb.above+')')+'. The mean gap change grows only from '+sgn(o)+' to '+sgn(all)+': the effect levels off.';}
+  if(p==='ramp-in'||p==='b3-plus-quarter')
+    return (p==='ramp-in'?'A ramp from Stem 25% to Block 3 100%':'Block 3 at 100% plus 25% in the other six layers')+', measured in one joint pass: '+phrase(k)+(one?'':' (Block 3 alone: '+kb.nf3Top+' and '+kb.above+')')+'.';
+  return 'Your setting is measured exactly, in one joint pass. Click any square: each one is a separate experiment.';
+}
+function metric(label,hint,keyMain,keyPct,b,v,edited,one,n,sub){
+  let h='<div class="metric"><p class="mlabel">'+label+'</p><p class="hint">'+hint+'</p>';
+  if(one)h+='<div class="countbig yn"><b data-k="'+keyMain+'">'+(edited?yn(b)+AR+yn(v):yn(b))+'</b></div><p class="pcts" data-k="'+keyPct+'">one board: a result, not a rate</p>';
+  else{const cls=v<b?'nc3':v>b?'nf3':'';
+    h+='<div class="countbig"><b data-k="'+keyMain+'">'+(edited?b+AR+'<span class="'+cls+'">'+v+'</span>':b)+'</b><span>of '+n+'</span></div>'+
+      '<p class="pcts" data-k="'+keyPct+'">'+(edited?share(b,n)+AR+share(v,n)+' · <span class="'+cls+'">'+pp(b,v,n)+'</span>':share(b,n))+'</p>';}
+  return h+sub+'</div>';
+}
+function expReadout(){
+  const c=C(),n=c.n,one=n===1,a=state.str,s=state.sq3,b0=baseCounts(),code=codeOf(a),k=lookup(a,s),on=onLayers(a),ed=code!==0;
+  const desc=on.length?(on.length===7&&a.every(d=>d===a[0])?'All seven layers '+P(a[0]):on.map(j=>LAYER_SHORT[j]+' '+P(a[j])).join(', ')):'No layers edited';
+  let h='<p class="where"><b>'+(ed?'Edit '+name(s):'Before any edit')+'</b> · '+desc+' · '+(one?'starting board, one position':n+' positions')+'</p>';
+  if(!k){$('readout3').innerHTML=h+'<div class="unmeasured-note" data-k="unmeasured"><b>Not measured.</b> This exact mix of strengths was not run, so no counts, scores or heatmap are shown, and no other setting is substituted. Measured exactly: 1 to 3 edited layers at any strengths, any number of layers at one shared strength, and the mixed presets.</div>';return;}
+  h+='<div class="metrics">'+
+    metric('<span class="nf3">Nf3</span> is Maia’s top legal move','highest score among all legal moves','top','topPct',b0.nf3Top,k.nf3Top,ed,one,n,
+      '<p class="msub" data-k="nc3top">Nc3 top: '+(one?(ed?yn(b0.nc3Top)+AR+yn(k.nc3Top):yn(b0.nc3Top)):(ed?b0.nc3Top+AR+k.nc3Top+' ('+pp(b0.nc3Top,k.nc3Top,n)+')':b0.nc3Top+' ('+share(b0.nc3Top,n)+')'))+'</p>')+
+    metric('<span class="nf3">Nf3</span> merely outranks <span class="nc3">Nc3</span>','comparing only these two moves','countMain','abovePct',b0.above,k.above,ed,one,n,
+      one?'':'<p class="msub" data-k="flips">'+(ed?'<span class="nc3">'+k.toNc3+' switched to Nc3</span> · <span class="nf3">'+k.toNf3+' to Nf3</span>':'Unedited model')+'</p>')+'</div>';
+  const before=c.base,after=k.after,gb=gapOf(before),ga=gapOf(after),ch=ga-gb;
+  h+='<table class="scores"><thead><tr><th>Mean logit</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>'+
+    ['Nf3','Nc3'].map((m,i)=>'<tr><td class="'+(i?'nc3':'nf3')+'"><b>'+m+'</b></td><td data-k="before'+i+'">'+fmt(before[i])+'</td><td data-k="after'+i+'">'+fmt(after[i])+'</td><td>'+sgn(after[i]-before[i])+'</td></tr>').join('')+
+    '<tr class="gap"><td>Gap</td><td data-k="gapBefore">'+sgn(gb)+'</td><td data-k="gapAfter">'+sgn(ga)+'</td><td class="'+dirClass(ch)+'" data-k="change">'+sgn(ch)+'</td></tr></tbody></table>';
+  if(on.length===1&&!one){const ci=c.layers[D.layers[on[0]]].ci&&c.layers[D.layers[on[0]]].ci[name(s)];
+    if(ci){const q=ci[a[on[0]]];h+='<p class="small ci" data-k="ci">95% interval over games for the mean gap change: '+sgn(-q[1])+' to '+sgn(-q[0])+'.</p>';}}
+  $('readout3').innerHTML=h;
+}
+function setLayer(l,d){state.str[l]=d;state.preset=null;combo();}
+function experimentSetup(){
+  cells3=makeBoard($('board3'),s=>{state.sq3=s;if(state.preset&&s!==6)state.preset=null;combo();});
+  for(let l=0;l<7;l++){
+    const d=document.createElement('div');d.className='layer';
+    d.innerHTML='<span class="nm" id="ln'+l+'">'+LAYER_NAMES[l]+'</span><span class="val" aria-hidden="true"></span>'+
+      '<input type="range" min="0" max="4" step="1" value="0" aria-labelledby="ln'+l+'">'+
+      '<span class="ticks">'+SV.map((v,i)=>'<button type="button" tabindex="-1" data-d="'+i+'" aria-label="'+LAYER_NAMES[l]+' '+P(i)+'">'+Math.round(100*v)+'</button>').join('')+'</span>';
+    const r=d.querySelector('input');
+    r.addEventListener('input',()=>setLayer(l,+r.value));
+    d.querySelectorAll('.ticks button').forEach(b=>b.addEventListener('click',()=>setLayer(l,+b.dataset.d)));
+    $('layers3').append(d);cards.push(d);}
+  PRESETS.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='chipbtn';b.textContent=p.label;b.dataset.preset=p.id;
+    b.addEventListener('click',()=>{state.str=p.str.slice();state.sq3=6;state.preset=p.id;combo();});$('presets').append(b);});
+  $('clear-btn').addEventListener('click',()=>{state.str=[0,0,0,0,0,0,0];state.preset=null;combo();});
+  $('arrows-btn').addEventListener('click',()=>{state.arrows=!state.arrows;$('arrows-btn').setAttribute('aria-pressed',String(state.arrows));$('arrows-btn').textContent=state.arrows?'Hide arrows':'Show arrows';combo();});
+}
+function combo(){
+  const c=C(),a=state.str,s=state.sq3,code=codeOf(a),ok=code===0||XI.has(code),on=onLayers(a);
+  cards.forEach((d,l)=>{const v=a[l],r=d.querySelector('input');d.classList.toggle('on',v>0);r.value=v;
+    r.setAttribute('aria-valuetext',v?P(v):'0%, not edited');d.querySelector('.val').textContent=v?P(v):'0% · off';
+    d.querySelectorAll('.ticks button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===v)));});
+  for(const b of $('presets').children)b.setAttribute('aria-pressed',String(b.dataset.preset===state.preset));
+  const tag=$('measured-tag');tag.classList.toggle('no',!ok);
+  tag.textContent=code===0?'no layer edited':ok?'measured: '+on.length+' layer'+(on.length>1?'s':'')+' in one joint pass':'not measured: no data for this mix';
+  $('board3').parentElement.classList.toggle('unmeasured',!ok);
+  const ch=Array.from({length:32},(_,q)=>ok?gapChange(a,q):0);
+  paintBoard(cells3,ch,s,on.length?'at '+on.length+' edited layer'+(on.length>1?'s':''):'with no layers edited',
+    q=>{if(!ok)return ' (not measured)';const k=lookup(a,q);return c.n>1?'; afterwards Nf3 is the top legal move in '+k.nf3Top+' and outranks Nc3 in '+k.above+' of '+c.n+' positions':'';});
+  if(!ok)cells3.forEach(b=>{b.querySelector('.v').textContent='';});
+  drawArrows($('arrows3'),state.arrows);
+  $('narration').textContent=narrate();
+  expReadout();
+  $('board3-cap').textContent='Mover’s ranks 1–4. Square color: change in the mean Nf3 '+M+' Nc3 gap (scale ±'+SCALE+' logits). Strength = how far the activation at that square is blended toward the average of the other 63 squares (100% replaces it); not a probability.'+(state.cohort==='early'?' Only the knights on b1 and g1 are common to all 128 positions.':'');
+}
+
+/* ---------- Limits text from the measured counts ---------- */
+function limitsText(){
+  const sv=state.cohort;state.cohort='early';
+  const n=C().n,g=lookup(B3,6),bb=lookup(B3,1),b0=baseCounts(),xe=X.checks.early;state.cohort=sv;
+  $('shows-count').textContent='It happens position by position, not only on average: editing g1 at Block 3 (100%) takes Nf3 from Maia’s top legal move in '+b0.nf3Top+' of '+n+' positions to '+g.nf3Top+', and switches the two-move ranking to Nc3 in '+g.toNc3+' positions ('+g.toNf3+' the other way). Editing b1 instead switches '+bb.toNf3+' toward Nf3.';
+  $('notshow-top').textContent='That Nc3 simply becomes Maia’s choice. After the g1 edit at Block 3, Nc3 is the top legal move in '+g.nc3Top+' of '+n+' positions and Nf3 in '+g.nf3Top+'; in the other '+(n-g.nf3Top-g.nc3Top)+' a different legal move is on top.';
+  $('method-counts').innerHTML='<b>Counts and strengths.</b> Top-move and “outranks” counts are counted position by position from each position’s own logits (top move = highest logit after masking illegal moves), in a separate run of the same pipeline, cohort, checkpoint and ratings (p2_09_knight_mixed.py). They are never derived from mean logits or colors, and never interpolated or added up across layers. All 5<sup>7</sup> strength combinations would take about 9 GPU hours and be far too large for this file, so the measured design is: every setting with 1 to 3 edited layers at any strengths, every set of layers at one shared strength, and the mixed presets ('+X.codes.length.toLocaleString('en')+' settings × 32 squares). Any other mix is labelled “Not measured” and shows no numbers. The run reproduces the unedited counts ('+b0.above+' and '+b0.nf3Top+' of '+n+'), equals the earlier 50%/100% counts in all '+xe.uniformEqualV2+' shared settings, and its mean logits match the original layer data within '+Math.max(xe.maxMeanDiffLayerMaps,xe.maxMeanDiffSingleLayer).toFixed(3)+' logits.';
+}
+
+/* ---------- desktop slides: wheel and Page keys move one chapter ---------- */
+function slides(){
+  const secs=[...document.querySelectorAll('.scene')];secs.forEach(s=>s.tabIndex=-1);
+  const desk=matchMedia('(min-width:901px)'),
+    calm=matchMedia('(prefers-reduced-motion:reduce)');
+  const bar=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--barh'))||52;
+  const pos=i=>Math.round(secs[i].getBoundingClientRect().top+scrollY-bar());
+  // paging is used only when every chapter fits the window; otherwise normal scrolling (with snap) stays
+  const paged=()=>desk.matches&&secs.every(s=>s.offsetHeight<=innerHeight-bar()+1);
+  const here=()=>{let best=0,bd=Infinity;secs.forEach((_,i)=>{const d=Math.abs(pos(i)-scrollY);if(d<bd){bd=d;best=i;}});return best;};
+  let busy=false,quiet=0,target=0,started=0;
+  function settle(){clearTimeout(quiet);quiet=setTimeout(()=>{
+    if(Math.abs(scrollY-pos(target))<2||performance.now()-started>1600)busy=false;else settle();},180);}
+  function go(i){target=Math.max(0,Math.min(secs.length-1,i));busy=true;started=performance.now();
+    // keyboard focus follows the chapter, so keys never act on a board that is off screen
+    const a=document.activeElement;if(a&&a!==document.body&&!secs[target].contains(a))secs[target].focus({preventScroll:true});
+    scrollTo({top:pos(target),behavior:calm.matches?'auto':'smooth'});settle();}
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||!paged()||document.querySelector('dialog[open]'))return;
+    if(Math.abs(e.deltaY)<Math.abs(e.deltaX))return;
+    e.preventDefault();
+    if(busy){settle();return;}            // swallow the rest of one wheel gesture
+    if(Math.abs(e.deltaY)<2)return;
+    go(here()+(e.deltaY>0?1:-1));
+  },{passive:false});
+  addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||!paged()||document.querySelector('dialog[open]'))return;
+    const t=e.target, tag=t&&t.tagName;
+    const step={PageDown:1,PageUp:-1}[e.key];
+    if(tag==='INPUT'&&t.type==='range'){if(step===undefined)return;}   // layer sliders keep arrows and Home/End; Page keys still page
+    else if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;
+    if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:secs.length-1);return;}
+    if(step===undefined)return;
+    e.preventDefault(); go((busy?target:here())+step);   // presses during a move stack: one frame per press
+  });
+  window.KX.slides={go,here,paged,pos,count:secs.length};
+  // a link straight to a chapter (#experiment) lands on it even if the browser restored another position
+  const h=secs.findIndex(s=>'#'+s.id===location.hash);
+  if(h>0)setTimeout(()=>scrollTo({top:pos(h),behavior:'instant'}),0);
+}
+
+/* ---------- chapter nav highlight ---------- */
+function navObserver(){
+  const links=[...document.querySelectorAll('.chapters a')],ids=links.map(a=>a.getAttribute('href').slice(1));
+  const set=id=>links.forEach(a=>a.setAttribute('aria-current',String(a.getAttribute('href')==='#'+id)));
+  const io=new IntersectionObserver(es=>{const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);if(vis[0])set(vis[0].target.id);},{rootMargin:'-45% 0px -50% 0px'});
+  ids.forEach(id=>io.observe($(id)));set('top');
+}
+
+function render(){syncCohort();combo();}
+function init(){
+  contextChart();behavior();cohortSegs();experimentSetup();render();navObserver();limitsText();
+  $('seed').textContent=D.seed;$('scale-text').textContent='±'+SCALE+' logits';
+  const dlg=$('method-dlg');
+  // lock the page behind the dialog so wheel or keys cannot move the chapter underneath
+  $('method-btn').addEventListener('click',()=>{document.documentElement.classList.add('dlg-open');dlg.showModal();});
+  dlg.addEventListener('close',()=>document.documentElement.classList.remove('dlg-open'));
+  $('method-close').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+  $('method-data').innerHTML='<b>Data.</b> The 128 positions come from plies 1–9 of 128 different blitz games in the Phase I Lichess sample (June 2024), one per game, chosen with a fixed seed among positions where both Nf3 and Nc3 were legal for the side to move. All runs use the shipped Maia-2 blitz checkpoint with each game’s real ratings. Before any edit, the mean logits are Nf3 '+fmt(D.cohorts.early.base[0])+' and Nc3 '+fmt(D.cohorts.early.base[1])+' (gap '+sgn(gapOf(D.cohorts.early.base))+'). The starting-board example uses both ratings 1500 (gap '+sgn(gapOf(D.cohorts.start.base))+').';
+}
+window.KX={D,X,state,SCALE,render,gapOf,lookup,codeOf};
+init();
+slides();
+</script>
+</body>
+</html>
