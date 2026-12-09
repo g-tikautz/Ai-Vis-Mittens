@@ -1,0 +1,1 @@
+Run alternate_heads.py, move_family_controls.py and summarize_alternate_heads.py from this directory. Input: Phase I non-ai-phase1/data/moves_2024-06.parquet copied as positions.parquet; Python 3.12, torch 2.8, maia2==0.11.0, numpy, pandas, pyarrow; official Maia-2 Blitz/Rapid checkpoint files in models/ or downloaded by maia2. CPU fallback is supported. No weights are saved.

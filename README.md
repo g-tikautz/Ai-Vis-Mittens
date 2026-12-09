@@ -1,5 +1,22 @@
 # Mittens: When and why does Maia-2 fail to predict the human move?
 
+## Final submission and live presentation
+
+[Final recording (10:00)](https://drive.google.com/file/d/1jmWeaTY1ZMttWphX14RH4yomO3ahr75k/view?usp=sharing) · [Offline live deck and PDF](presentation/final/README.md) · [Final review gaps](FINAL_SUBMISSION_STATUS.md)
+
+| Phase | Pair and method | Code and findings |
+|---|---|---|
+| I | Pavao / Gergely, AI-aided | [ai-phase1](ai-phase1/), [Failure Atlas](ai-phase1/ai_phase1_out/maia2_failure_atlas.html) |
+| I | Gregor / Romeo, human-only | [non-ai-phase1](non-ai-phase1/), [notebook](non-ai-phase1/code-phase1.ipynb) |
+| II | Gregor / Romeo, AI-aided | [methods and results](ai-phase2/README.md), [team handoff](ai-phase2/TEAM_HANDOFF.md), [follow-up code](ai-phase2/followups/README.md) |
+| II | Pavao / Gergely, human-only | [Q1 notebook](non-ai-phase2/q1_nf3.ipynb), [Q1 findings](non-ai-phase2/FINDINGS.md), [Q2 notebook and conclusions](non-ai-phase2/Phase2-Q2-v2.ipynb), [process notes](non-ai-phase2/process_notes.md) |
+
+[AI interaction records for both phases](ai-interactions/README.md) · [Phase I midpoint reflection](ai_reflection_midpoint.md) · [Phase II/end reflection for team review](ai_reflection_final.md)
+
+Exact source commits, preservation exceptions and outstanding confirmations are in the final handoff. Large regenerated data and checkpoints are excluded; reproduction instructions remain with each analysis.
+
+## Original Phase I project overview
+
 Group project for *AI and Visualization* (JKU, 2026W), topic **Vis4AI**.
 This repository holds Phase I ("How does the model behave?"), where the model is treated as a black box: we only look at its inputs and outputs.
 

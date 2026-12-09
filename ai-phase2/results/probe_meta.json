@@ -1,0 +1,21 @@
+{
+ "positions_per_game": 6,
+ "n_positions_before_filter": 39360,
+ "n_positions": 33732,
+ "n_train": 20379,
+ "n_val": 6664,
+ "n_test": 6689,
+ "n_games": {
+  "train": 3936,
+  "val": 1312,
+  "test": 1312
+ },
+ "seed": 20261206,
+ "bootstrap_reps": 500,
+ "test_label_means": {
+  "material": -0.31604126177306024,
+  "hang_mover_any": 0.25130811780535206,
+  "hang_opp_any": 0.2181193003438481,
+  "king_att_mover": 1.1388847361339514
+ }
+}

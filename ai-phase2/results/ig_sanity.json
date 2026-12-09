@@ -1,0 +1,16 @@
+{
+ "n_examples": 4812,
+ "steps": 128,
+ "completeness_rel_err_median": 0.0027323258109390736,
+ "completeness_rel_err_p95": 0.009248051792383194,
+ "target_equals_cached_top_move": 0.9997921862011637,
+ "randomised_model_spearman_abs_attr_median": 0.014107666527021364,
+ "zero_baseline_spearman_abs_attr_median": 0.19006598240469208,
+ "zero_baseline_meta_share_median": 0.6597613096237183,
+ "zero_baseline_completeness_rel_err_median": 0.02375997044146061,
+ "from_square_holds_mover_piece": 1.0,
+ "moving_piece_top_square_rate_white_to_move": 0.9978411053540587,
+ "moving_piece_top_square_rate_black_to_move": 0.9975961538461539,
+ "perturb_n_positions": 1500,
+ "perturb_baseline_gap_mean": 3.0374443531036377
+}
