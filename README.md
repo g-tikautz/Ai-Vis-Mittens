@@ -11,7 +11,7 @@ We studied where Maia-2 disagrees with human chess players, whether those disagr
 | [Final recording (10:00)](https://drive.google.com/file/d/1jmWeaTY1ZMttWphX14RH4yomO3ahr75k/view?usp=sharing) | The two-phase investigation, with the original visualizations and the joint-knight experiment. |
 | [Live HTML deck](presentation/final/Mittens_Maia2_Both_Knights_Deck.html) · [PDF](presentation/final/Mittens_Maia2_Both_Knights_Deck.pdf) | Download the HTML for the interactive talk; use the PDF as the static backup. |
 | [Knight Explorer](presentation/final/Knight_Explorer_v6_Both_Knights.html) | Compare edits to internal activations and see how move scores and rankings change. |
-| [Speaking cues](presentation/final/Speaking_Cues_10min.md) · [Presentation guide](presentation/final/README.md) | Timed narration, keyboard controls, and the distinctions to keep clear in the demo. |
+| [Presentation guide](presentation/final/README.md) | Keyboard controls and how to open the deck offline. |
 
 ## Task, model and data
 

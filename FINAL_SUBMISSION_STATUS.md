@@ -8,7 +8,7 @@
 - Human-only Phase II: [source commit](https://github.com/g-tikautz/Ai-Vis-Mittens/tree/ba0b10dc352ca202388701a7488fdf99582d9a32), branch `non-ai-phase2`.
 - Both source trees are incorporated as files, preserving their authors' text and analysis. This is a packaging commit, not a claim of authorship of either pair's work. Original commit histories remain at the exact source links above.
 - Source-tree exceptions: the old cold-open MP4 is omitted; its README links to the original source. One machine-specific path prefix in saved Q2 notebook output is replaced with `<local-project-parent>/`. Existing result tables and notebook code remain intact.
-- Approved joint-knight live deck, PDF, cues and standalone Explorer are under [presentation/final](presentation/final/README.md).
+- Approved joint-knight live deck, PDF and standalone Explorer are under [presentation/final](presentation/final/README.md).
 - Phase I files and `ai_reflection_midpoint.md` are preserved. The latter is already explicitly labelled Phase I.
 - [Phase II workload](workload.json): Gregor confirmed 25% per team member. The original course schema is retained and the four shares sum to 1.0.
 

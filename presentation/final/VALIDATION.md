@@ -15,7 +15,7 @@
 - The standalone Explorer and PDF are byte-identical to the approved supplied files.
 - Deck HTML differs from the approved original only in one speaker-note sentence clarifying 97 of 128. No graphics, data or styles changed.
 - Embedded JSON parses. Node syntax checks pass for all executable scripts: one deck script and three Explorer scripts.
-- 21 slide sections and 21 cue entries: 20 timed frames with contiguous planned intervals summing to 600 seconds, plus one backup.
+- 21 slide sections and 21 private rehearsal cue entries: 20 timed frames with contiguous planned intervals summing to 600 seconds, plus one backup.
 - Joint data preserved: top legal Nf3/Nc3/other = 0/0/128; head-to-head = 62/66; d4 top = 42. Baseline = 57/12/59 and head-to-head 97/31.
 - PDF: 21 pages, 1440 × 810 points; generic browser producer metadata, no personal author field. Rendered joint-scoreboard page reviewed: labels and both denominators are legible, with no clipping on that page.
 
