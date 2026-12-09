@@ -6,8 +6,8 @@
 
 | Phase | AI-aided pair | Human-only pair |
 |---|---|---|
-| I | Pavao / Gergely | Gregor / Romeo |
-| II | Gregor / Romeo | Pavao / Gergely |
+| I | Pavao Kipson / Gergely Terényi | Gregor Tikautz / Romeo Bhuiyan |
+| II | Gregor Tikautz / Romeo Bhuiyan | Pavao Kipson / Gergely Terényi |
 
 The [Phase I midpoint reflection](ai_reflection_midpoint.md) is preserved as the original account. Our common question is when Maia-2 misses the human move and what those misses mean. Phase I identified the opening pattern; Phase II tested representations and interventions.
 
@@ -36,4 +36,4 @@ The approved deck is a communication artifact. The measured source of its joint-
 - [Presentation decisions](ai-interactions/2026-12-07_gregor_phase2_presentation.md)
 - [Human-only process notes](non-ai-phase2/process_notes.md)
 
-**Pending:** each pair confirms this account and any personal reflection additions; the team confirms final workload and identity consistency. No such confirmation is inferred from this file.
+**Pending:** each pair confirms this account and any personal reflection additions; the team confirms identity consistency. Gregor confirmed the equal Phase II workload separately. No such confirmation is inferred from this file.
