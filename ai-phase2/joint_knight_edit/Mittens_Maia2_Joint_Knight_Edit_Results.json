@@ -1,0 +1,455 @@
+{
+  "checkpoint": "/tmp/maia-tendency/models/blitz_model.pt",
+  "checkpoint_sha256": "5090d5d0d49dc29787c08d13febbed5b2da81a18c2ddcd8a90070cd3b43c44b2",
+  "torch_version": "2.8.0",
+  "maia2_version": "0.11.0",
+  "device": "cpu",
+  "batch_size": 16,
+  "torch_threads": 5,
+  "mode": "Inference only, eval mode, recorded ratings for cohort and 1500/1500 for start",
+  "conditions": {
+    "baseline": "Unedited",
+    "g1_only": "g1 replaced with mean of other 63 squares",
+    "b1_only": "b1 replaced with mean of other 63 squares",
+    "joint_other63": "Both squares replaced simultaneously with their own other-63 means",
+    "joint_common62": "Both squares replaced simultaneously with the same other-62 mean"
+  },
+  "intervention": "Single forward hook on chess_cnn.layers[2] (Block 3 output). All replacement vectors use the unedited tensor. Run the remaining model to score the same legal moves.",
+  "metric": "Head-to-head uses raw move-logit comparison. Top legal move is the argmax after masking illegal moves; UCI uses mover-oriented coordinates. Gap is Nf3 minus Nc3.",
+  "cohort": {
+    "explorer_128_matched": true,
+    "description": "Knight Explorer early cohort: 128 unique Blitz games, plies 1\u20139, seed 20261206",
+    "selection": "https://github.com/g-tikautz/Ai-Vis-Mittens/blob/ai-phase2-maia2-interp/ai-phase2/p2_04_knight_explorer.py#L19-L33",
+    "positions": "/tmp/maia-tendency/positions.parquet",
+    "seed": 20261206,
+    "human_target_counts": {
+      "Nf3": 19,
+      "Nc3": 19
+    },
+    "ordered_positions_sha256": "891c4ba6b321e580cdd0330287c6652f044a564fb0172ed3285b1c2186a2e867",
+    "n": 128,
+    "results": {
+      "baseline": {
+        "positions": 128,
+        "head_to_head": {
+          "Nf3": 97,
+          "Nc3": 31,
+          "ties": 0
+        },
+        "top_legal": {
+          "Nf3": 57,
+          "Nc3": 12,
+          "other": 59
+        },
+        "top_legal_counts_by_uci_mover_relative": {
+          "a4b3": 1,
+          "b1c3": 12,
+          "b2b4": 1,
+          "b5c6": 1,
+          "c1b2": 2,
+          "c4d5": 1,
+          "d1d4": 1,
+          "d1h5": 1,
+          "d2d3": 10,
+          "d2d4": 2,
+          "d4c5": 3,
+          "d4d1": 1,
+          "d4e5": 2,
+          "d5c6": 2,
+          "e2c4": 1,
+          "e2e3": 2,
+          "e3d4": 2,
+          "e4d5": 1,
+          "e4e5": 3,
+          "e5d6": 1,
+          "f1c4": 12,
+          "f1d3": 1,
+          "f1g2": 3,
+          "g1e2": 1,
+          "g1f3": 57,
+          "g4g5": 1,
+          "g5h4": 1,
+          "h4g3": 1,
+          "h5f3": 1
+        },
+        "mean_raw_logits": {
+          "Nf3": 11.467600297182798,
+          "Nc3": 10.786862131208181
+        },
+        "mean_gap_Nf3_minus_Nc3": 0.680738165974617
+      },
+      "g1_only": {
+        "positions": 128,
+        "head_to_head": {
+          "Nf3": 5,
+          "Nc3": 123,
+          "ties": 0
+        },
+        "top_legal": {
+          "Nf3": 0,
+          "Nc3": 40,
+          "other": 88
+        },
+        "top_legal_counts_by_uci_mover_relative": {
+          "a4b3": 1,
+          "b1c3": 40,
+          "b2b4": 1,
+          "b5c6": 1,
+          "c1b2": 2,
+          "c1f4": 1,
+          "c4d5": 1,
+          "d1d4": 1,
+          "d1h5": 1,
+          "d2d3": 8,
+          "d2d4": 19,
+          "d3b5": 1,
+          "d4c5": 3,
+          "d4d1": 1,
+          "d4d5": 1,
+          "d4e5": 2,
+          "d5c6": 2,
+          "e2c4": 1,
+          "e2e3": 2,
+          "e2e4": 3,
+          "e3d4": 2,
+          "e4e5": 4,
+          "e5d6": 1,
+          "f1b5": 1,
+          "f1c4": 7,
+          "f1d3": 1,
+          "f1e2": 2,
+          "f1g2": 3,
+          "f2f4": 1,
+          "g2g3": 10,
+          "g4g5": 1,
+          "g5h4": 1,
+          "h4g3": 1,
+          "h5f3": 1
+        },
+        "mean_raw_logits": {
+          "Nf3": 7.206886410713196,
+          "Nc3": 11.230825506150723
+        },
+        "mean_gap_Nf3_minus_Nc3": -4.023939095437527
+      },
+      "b1_only": {
+        "positions": 128,
+        "head_to_head": {
+          "Nf3": 125,
+          "Nc3": 3,
+          "ties": 0
+        },
+        "top_legal": {
+          "Nf3": 67,
+          "Nc3": 0,
+          "other": 61
+        },
+        "top_legal_counts_by_uci_mover_relative": {
+          "b2b4": 1,
+          "b5c6": 1,
+          "c1b2": 2,
+          "c4d5": 2,
+          "d1d4": 1,
+          "d2d3": 9,
+          "d2d4": 12,
+          "d4c5": 3,
+          "d4d1": 1,
+          "d4e5": 2,
+          "d5c6": 2,
+          "e2e3": 2,
+          "e3d4": 2,
+          "e4e5": 4,
+          "e5d6": 1,
+          "f1c4": 3,
+          "f1d3": 1,
+          "f1g2": 3,
+          "g1e2": 2,
+          "g1f3": 67,
+          "g2g3": 3,
+          "g4g5": 1,
+          "g5f4": 1,
+          "h4g3": 1,
+          "h5f3": 1
+        },
+        "mean_raw_logits": {
+          "Nf3": 11.89748476818204,
+          "Nc3": 6.894856538623571
+        },
+        "mean_gap_Nf3_minus_Nc3": 5.002628229558468
+      },
+      "joint_other63": {
+        "positions": 128,
+        "head_to_head": {
+          "Nf3": 62,
+          "Nc3": 66,
+          "ties": 0
+        },
+        "top_legal": {
+          "Nf3": 0,
+          "Nc3": 0,
+          "other": 128
+        },
+        "top_legal_counts_by_uci_mover_relative": {
+          "b2b4": 1,
+          "b5c6": 1,
+          "c1b2": 2,
+          "c1f4": 3,
+          "c1g5": 3,
+          "c2c4": 1,
+          "c4d5": 2,
+          "d1a4": 3,
+          "d1d4": 1,
+          "d1h5": 2,
+          "d2d3": 2,
+          "d2d4": 42,
+          "d3b5": 1,
+          "d4c5": 3,
+          "d4d1": 1,
+          "d4e5": 2,
+          "d5c6": 2,
+          "e2c4": 1,
+          "e2e3": 5,
+          "e2e4": 8,
+          "e3d4": 2,
+          "e4e5": 5,
+          "e5d6": 1,
+          "f1b5": 2,
+          "f1c4": 10,
+          "f1d3": 1,
+          "f1e2": 2,
+          "f1g2": 3,
+          "f2f4": 2,
+          "g2g3": 10,
+          "g4g5": 1,
+          "g5h4": 1,
+          "h4g3": 1,
+          "h5f3": 1
+        },
+        "mean_raw_logits": {
+          "Nf3": 6.84251038916409,
+          "Nc3": 6.717855084687471
+        },
+        "mean_gap_Nf3_minus_Nc3": 0.12465530447661877
+      },
+      "joint_common62": {
+        "positions": 128,
+        "head_to_head": {
+          "Nf3": 63,
+          "Nc3": 65,
+          "ties": 0
+        },
+        "top_legal": {
+          "Nf3": 0,
+          "Nc3": 0,
+          "other": 128
+        },
+        "top_legal_counts_by_uci_mover_relative": {
+          "b2b4": 1,
+          "b5c6": 1,
+          "c1b2": 2,
+          "c1f4": 3,
+          "c1g5": 3,
+          "c2c4": 1,
+          "c4d5": 2,
+          "d1a4": 3,
+          "d1d4": 1,
+          "d1h5": 2,
+          "d2d3": 2,
+          "d2d4": 43,
+          "d3b5": 1,
+          "d4c5": 3,
+          "d4d1": 1,
+          "d4e5": 2,
+          "d5c6": 2,
+          "e2c4": 1,
+          "e2e3": 5,
+          "e2e4": 8,
+          "e3d4": 2,
+          "e4e5": 5,
+          "e5d6": 1,
+          "f1b5": 2,
+          "f1c4": 10,
+          "f1d3": 1,
+          "f1e2": 2,
+          "f1g2": 3,
+          "f2f4": 2,
+          "g2g3": 9,
+          "g4g5": 1,
+          "g5f4": 1,
+          "h4g3": 1,
+          "h5f3": 1
+        },
+        "mean_raw_logits": {
+          "Nf3": 6.788419431075454,
+          "Nc3": 6.661795005202293
+        },
+        "mean_gap_Nf3_minus_Nc3": 0.12662442587316036
+      }
+    }
+  },
+  "starting_board": {
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "rating_self": 1500,
+    "rating_opponent": 1500,
+    "results": {
+      "baseline": {
+        "raw_logits": {
+          "Nf3": 11.71655559539795,
+          "Nc3": 10.337225914001465
+        },
+        "gap_Nf3_minus_Nc3": 1.3793296813964844,
+        "top_legal_uci": "g1f3",
+        "top_legal_san": "Nf3"
+      },
+      "g1_only": {
+        "raw_logits": {
+          "Nf3": 5.835183620452881,
+          "Nc3": 9.910079956054688
+        },
+        "gap_Nf3_minus_Nc3": -4.074896335601807,
+        "top_legal_uci": "b1c3",
+        "top_legal_san": "Nc3"
+      },
+      "b1_only": {
+        "raw_logits": {
+          "Nf3": 11.187369346618652,
+          "Nc3": 5.550979137420654
+        },
+        "gap_Nf3_minus_Nc3": 5.636390209197998,
+        "top_legal_uci": "g1f3",
+        "top_legal_san": "Nf3"
+      },
+      "joint_other63": {
+        "raw_logits": {
+          "Nf3": 5.5997724533081055,
+          "Nc3": 5.230287075042725
+        },
+        "gap_Nf3_minus_Nc3": 0.36948537826538086,
+        "top_legal_uci": "d2d4",
+        "top_legal_san": "d4"
+      },
+      "joint_common62": {
+        "raw_logits": {
+          "Nf3": 5.553401470184326,
+          "Nc3": 5.1807379722595215
+        },
+        "gap_Nf3_minus_Nc3": 0.3726634979248047,
+        "top_legal_uci": "d2d4",
+        "top_legal_san": "d4"
+      }
+    }
+  },
+  "checks": {
+    "edit_vector_math": "passed",
+    "explorer_reference": "/tmp/maia-narration-v4/Knight_Explorer_Presentation_v4.html",
+    "explorer_method_sources": [
+      "https://github.com/g-tikautz/Ai-Vis-Mittens/blob/ai-phase2-maia2-interp/ai-phase2/p2_04_knight_explorer.py",
+      "https://github.com/g-tikautz/Ai-Vis-Mittens/blob/ai-phase2-maia2-interp/ai-phase2/p2_05_knight_story.py",
+      "https://github.com/g-tikautz/Ai-Vis-Mittens/blob/ai-phase2-maia2-interp/ai-phase2/p2_08_knight_counts.py",
+      "https://github.com/g-tikautz/Ai-Vis-Mittens/blob/ai-phase2-maia2-interp/ai-phase2/p2_09_knight_mixed.py"
+    ],
+    "starting_board_anchors": {
+      "baseline": {
+        "Nf3_head_to_head_both_top_counts_and_flips_to_Nc3_match": true,
+        "story_raw_logits_Nf3_Nc3": [
+          11.716529846191406,
+          10.337213516235352
+        ],
+        "story_gap_Nf3_minus_Nc3": 1.3793163299560547,
+        "mix_raw_logits_Nf3_Nc3_rounded_in_archive": [
+          11.716529846191406,
+          10.337213516235352
+        ],
+        "max_abs_raw_logit_error_vs_story": 2.574920654296875e-05,
+        "max_abs_raw_logit_error_vs_mix": 2.574920654296875e-05,
+        "signed_gap_error_vs_story": 1.33514404296875e-05,
+        "per_logit_tolerance": 0.0001
+      },
+      "g1_only": {
+        "Nf3_head_to_head_both_top_counts_and_flips_to_Nc3_match": true,
+        "story_raw_logits_Nf3_Nc3": [
+          5.836589813232422,
+          9.912639617919922
+        ],
+        "story_gap_Nf3_minus_Nc3": -4.0760498046875,
+        "mix_raw_logits_Nf3_Nc3_rounded_in_archive": [
+          5.835,
+          9.91
+        ],
+        "max_abs_raw_logit_error_vs_story": 0.002559661865234375,
+        "max_abs_raw_logit_error_vs_mix": 0.0001836204528808949,
+        "signed_gap_error_vs_story": 0.0011534690856933594,
+        "per_logit_tolerance": 0.025
+      },
+      "b1_only": {
+        "Nf3_head_to_head_both_top_counts_and_flips_to_Nc3_match": true,
+        "story_raw_logits_Nf3_Nc3": [
+          11.188070297241211,
+          5.551829814910889
+        ],
+        "story_gap_Nf3_minus_Nc3": 5.636240482330322,
+        "mix_raw_logits_Nf3_Nc3_rounded_in_archive": [
+          11.187,
+          5.551
+        ],
+        "max_abs_raw_logit_error_vs_story": 0.000850677490234375,
+        "max_abs_raw_logit_error_vs_mix": 0.0003693466186529548,
+        "signed_gap_error_vs_story": 0.00014972686767578125,
+        "per_logit_tolerance": 0.025
+      }
+    },
+    "cohort_anchors": {
+      "baseline": {
+        "Nf3_head_to_head_both_top_counts_and_flips_to_Nc3_match": true,
+        "story_raw_logits_Nf3_Nc3": [
+          11.467598915100098,
+          10.78686237335205
+        ],
+        "story_gap_Nf3_minus_Nc3": 0.6807365417480469,
+        "mix_raw_logits_Nf3_Nc3_rounded_in_archive": [
+          11.467598915100098,
+          10.78686237335205
+        ],
+        "max_abs_raw_logit_error_vs_story": 1.3820827007293701e-06,
+        "max_abs_raw_logit_error_vs_mix": 1.3820827007293701e-06,
+        "signed_gap_error_vs_story": 1.6242265701293945e-06,
+        "per_logit_tolerance": 0.0001,
+        "mean_gap_tolerance": 2e-05
+      },
+      "g1_only": {
+        "Nf3_head_to_head_both_top_counts_and_flips_to_Nc3_match": true,
+        "story_raw_logits_Nf3_Nc3": [
+          7.206890106201172,
+          11.230810165405273
+        ],
+        "story_gap_Nf3_minus_Nc3": -4.023920059204102,
+        "mix_raw_logits_Nf3_Nc3_rounded_in_archive": [
+          7.203,
+          11.226
+        ],
+        "max_abs_raw_logit_error_vs_story": 1.5340745449066162e-05,
+        "max_abs_raw_logit_error_vs_mix": 0.004825506150721637,
+        "signed_gap_error_vs_story": -1.903623342514038e-05,
+        "per_logit_tolerance": 0.025,
+        "mean_gap_tolerance": 2e-05
+      },
+      "b1_only": {
+        "Nf3_head_to_head_both_top_counts_and_flips_to_Nc3_match": true,
+        "story_raw_logits_Nf3_Nc3": [
+          11.897489547729492,
+          6.894859790802002
+        ],
+        "story_gap_Nf3_minus_Nc3": 5.00262975692749,
+        "mix_raw_logits_Nf3_Nc3_rounded_in_archive": [
+          11.895,
+          6.894
+        ],
+        "max_abs_raw_logit_error_vs_story": 4.779547452926636e-06,
+        "max_abs_raw_logit_error_vs_mix": 0.002484768182039687,
+        "signed_gap_error_vs_story": -1.5273690223693848e-06,
+        "per_logit_tolerance": 0.025,
+        "mean_gap_tolerance": 2e-05
+      }
+    }
+  }
+}

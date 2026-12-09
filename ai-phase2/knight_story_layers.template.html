@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The right knight � Maia-2</title>
+<style>
+:root{color-scheme:light;--paper:#f8f6ef;--ink:#172e2a;--sub:#4c6059;--line:#deded2;--white:#fffdf7;--green:#00695b;--green-deep:#075144;--rust:#a7462d;--a:#734693;--b:#935500}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.53 system-ui,sans-serif}main{max-width:1080px;padding:32px clamp(14px,4vw,36px) 60px;margin:auto}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;letter-spacing:-.045em;line-height:1.04;font-weight:600}h1{font-size:clamp(46px,8vw,95px);margin:9px 0 18px}h2{font-size:clamp(28px,4.5vw,47px);margin:4px 0 12px}h3{font-size:1.02rem}p{color:var(--sub);max-width:63ch}.tag{color:var(--green-deep);text-transform:uppercase;letter-spacing:.15em;font-size:.73rem;font-weight:800}.hero{padding:26px 0 18px;max-width:960px}.hero p:not(.tag){font-size:clamp(16px,2.4vw,21px)}.hero em{color:var(--green);font-weight:500}.sticky{position:sticky;z-index:5;top:0;background:var(--paper);border-block:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;flex-wrap:wrap;margin-top:8px}.steps{display:flex;gap:7px;flex-wrap:wrap}.steps a,.chip{border:1px solid var(--line);border-radius:100px;padding:5px 10px;font-size:.84rem;text-decoration:none;color:var(--ink);background:var(--white)}.steps a:hover,.chip:hover{border-color:var(--green)}.chapter{margin-top:58px;scroll-margin-top:118px}.lede{margin-bottom:20px}.card{padding:clamp(12px,2.6vw,22px);background:var(--white);border:1px solid var(--line);border-radius:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.focus-grid{grid-template-columns:1.1fr .9fr}.evidence{display:flex;align-items:baseline;gap:12px;margin:6px 0 13px}.big{font:600 clamp(33px,6vw,58px)/1 Georgia,serif;letter-spacing:-.05em;color:var(--green-deep)}small,.quiet{font-size:.83rem;color:var(--sub)}.frequency{display:grid;grid-template-columns:4.7rem 1fr 3.8rem;align-items:center;gap:8px;margin:5px 0;font-size:.85rem}.track{background:#e8ebe2;height:13px;border-radius:20px;overflow:hidden}.track i{display:block;height:100%;border-radius:inherit}.frequency strong{text-align:right;font-variant-numeric:tabular-nums}.callout{border-left:3px solid var(--green);padding:9px 12px;background:#edf3eb;border-radius:0 10px 10px 0;margin-top:14px}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid #acbaa8;border-radius:10px;overflow:hidden;margin:12px 0}.sq{position:relative;min-width:0;aspect-ratio:1;cursor:pointer;border:2px solid transparent;color:#18332a;background:#edf1e8;padding:0;touch-action:manipulation}.sq[aria-pressed=true]{border-color:#16362a}.sq .name{position:absolute;left:2px;top:2px;font:700 clamp(8px,1.3vw,11px) system-ui}.sq .piece{font-size:clamp(15px,4vw,32px);line-height:1}.sq .score{position:absolute;right:2px;bottom:2px;font:750 clamp(7px,1.2vw,10px) system-ui}.legend{display:flex;justify-content:space-between;gap:10px;font-size:.76rem;color:var(--sub)}.ramp{height:7px;border-radius:6px;background:linear-gradient(90deg,#eb9b7b,#f4f6ed,#7ebfb0);margin:4px 0}.layerRail,.dose,.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.chip,button,select{font-family:inherit}button{cursor:pointer}.chip[aria-pressed=true]{background:var(--green-deep);color:#fff;border-color:var(--green-deep)}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #2e6354;outline-offset:3px}.label{font-weight:750;font-size:.83rem}select{font-size:.92rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);min-width:0}.metric{font-variant-numeric:tabular-nums}.detail{margin:10px 0}.scoretable{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}.scoretable td,.scoretable th{text-align:right;padding:5px 0;border-bottom:1px solid var(--line)}.scoretable th:first-child,.scoretable td:first-child{text-align:left}.timeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.edit{border:1px solid var(--line);border-left:4px solid var(--a);border-radius:12px;padding:10px 12px;min-width:0}.edit.b{border-left-color:var(--b)}.edit p{margin-bottom:6px}.edit label{display:block;font-size:.79rem;font-weight:750;margin:4px 0}.edit select{width:100%}.fields{display:grid;grid-template-columns:minmax(0,1fr) 4.7rem 4.4rem;gap:6px}.outcome{margin-top:12px}.gap-row{display:grid;grid-template-columns:6.7rem 1fr 4rem;align-items:center;gap:7px;margin:7px 0;font-size:.9rem}.gap-row strong{text-align:right;font-variant-numeric:tabular-nums}.gap-track{height:17px;background:#f0f0e9;border-radius:5px;position:relative}.gap-track:before{content:"";position:absolute;left:50%;height:100%;border-left:1px solid #6b7166}.gap-track i{height:11px;top:3px;position:absolute;border-radius:3px}.axis{display:flex;justify-content:space-between;margin:0 4rem 0 6.7rem;font-size:.74rem;color:var(--sub)}.storyfoot{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}.storyfoot summary{cursor:pointer;font-weight:750}.storyfoot p{margin:8px 0}.nl{margin-top:14px}.strength-sl{width:100%;accent-color:var(--green)}.sketch{height:100px;width:100%;margin-top:10px;display:block}.keys{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;margin-top:4px}.keys i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px}.noanim{animation:none}@media(max-width:750px){.two{grid-template-columns:1fr}.chapter{margin-top:40px}}@media(max-width:475px){.timeline{grid-template-columns:1fr}.axis{margin-left:5rem;margin-right:3rem}.gap-row{grid-template-columns:5rem 1fr 3rem}.sq .score{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.board-wrap{position:relative;margin:12px 0}.board-wrap .board{margin:0}.move-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.move-key{display:flex;gap:14px;flex-wrap:wrap;font-size:.81rem;margin:8px 0}.move-key i{display:inline-block;width:12px;height:4px;vertical-align:middle;border-radius:4px;margin-right:5px}.toggle-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:12px 0}.toggle-grid label{display:flex;gap:7px;align-items:center;justify-content:center;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 4px;font-size:.82rem;min-height:44px}.toggle-grid label:has(input:checked){font-weight:750;border-color:var(--green);background:#dfeee6}.toggle-grid input{accent-color:var(--green)}.stack-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.number-help{margin:8px 0;line-height:1.55}.combo-map{margin-top:16px}.guide{margin:12px 0 0;color:var(--sub);font-size:.84rem}@media(max-width:680px){.toggle-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<header class="hero"><p class="tag">AI &amp; Visualization / Model investigation</p><h1>The right <em>knight.</em></h1><p>When both knight moves are legal, Maia-2 leans toward <b>Nf3</b>. Follow the preference from the moves people play, to the board squares that affect it, to what happens when several model layers are edited together.</p></header>
+<div class="sticky"><nav class="steps" aria-label="Story chapters"><a href="#observe">01 Observe</a><a href="#locate">02 Locate</a><a href="#stack">03 Combine</a></nav><label class="label" for="cohort">Position set&nbsp; <select id="cohort"><option value="early">128 early blitz positions</option><option value="start">Starting board � 1500 Elo</option></select></label></div>
+<section id="observe" class="chapter"><p class="tag">01 / The behavior</p><h2>Same position. Different instincts.</h2><p id="observe-note" class="lede"></p><div id="freq" class="two"></div><p id="observe-call" class="callout"></p></section>
+<section id="locate" class="chapter"><p class="tag">02 / Inside the model</p><h2>Follow the two knights back to their squares.</h2><p class="lede">The mover’s half of the board is enough to compare the two starting squares, <b>g1 and b1</b>, and their destinations, <b>f3 and c3</b>. Choose a layer and tap any square to see both move scores change.</p>
+<div class="two focus-grid"><div class="card"><span class="label">Layer in the CNN</span><div id="single-layers" class="layerRail"></div><div class="board-wrap"><div class="board" id="board" aria-label="Mover half-board"></div><div id="move-arrows"></div></div><div class="move-key"><span><i style="background:#126451"></i>Nf3 · g1 → f3</span><span><i style="background:#934923"></i>Nc3 · b1 → c3</span></div><label class="quiet"><input id="show-arrows" type="checkbox" checked> Show move arrows</label><div class="ramp"></div><div class="legend"><span>Helps Nc3</span><span>No change</span><span>Helps Nf3</span></div><p id="map-caption" class="quiet nl"></p></div>
+<div class="card"><h3 id="single-head"></h3><div class="evidence"><b class="big metric" id="single-number"></b><small id="single-direction">change in Nf3 lead, in logit points</small></div><span class="label">Edit strength, not move probability</span><div class="dose" id="single-dose"></div><p class="quiet number-help" id="dose-explain"></p><table class="scoretable"><thead><tr><th>Move logit</th><th>Original</th><th>Edited</th></tr></thead><tbody id="single-scores"></tbody></table><p id="single-ci" class="quiet nl"></p><div id="spark"></div><div class="keys" id="spark-key"></div></div></div></section>
+
+<section id="stack" class="chapter"><p class="tag">03 / A counterfactual</p><h2>Which layers change the result together?</h2><p class="lede">Switch on any of the seven CNN layers. Each heatmap tile answers: <b>what would happen if we edited this square in all the checked layers?</b> The tiles are separate experiments. We never edit the whole board at once.</p>
+<div class="card"><h3>1. Choose layers</h3><div id="mask-toggles" class="toggle-grid" aria-label="CNN layer selection"></div>
+<div class="presets"><button class="chip" id="none" type="button">Clear all</button><button class="chip" id="early-preset" type="button">Early layers</button><button class="chip" id="late-preset" type="button">Late layers</button><button class="chip" id="all" type="button">All seven</button></div>
+<div class="stack-head"><label class="label" for="combo-dose">Edit strength per checked layer&nbsp; <select id="combo-dose"><option value="0">50% · halfway</option><option value="1" selected>100% · replace</option></select></label><small id="active-count"></small></div><p class="quiet number-help" id="combo-explain"></p>
+<div class="two focus-grid combo-map"><div><h3>2. Click a square in the combined heatmap</h3><div id="combo-board" class="board" aria-label="Combined effect on mover half-board"></div><div class="ramp"></div><div class="legend"><span>Helps Nc3</span><span>No change</span><span>Helps Nf3</span></div><p class="quiet number-help" id="combo-scale"></p></div>
+<div><h3 id="combo-head"></h3><p class="quiet">Nf3 − Nc3 is positive when Nf3 leads, negative when Nc3 leads.</p>
+<div class="evidence" aria-live="polite"><b id="combo-gap" class="big metric"></b><small>final score gap<br>in logit points</small></div>
+<table class="scoretable"><thead><tr><th>Move logit</th><th>No edits</th><th>Checked layers</th></tr></thead><tbody id="combo-scores"></tbody></table><p id="combo-line" class="callout" aria-live="polite"></p></div></div></div></section>
+<details class="storyfoot"><summary>What the edits and scores mean</summary><p>A logit is a score before the model turns the legal move scores into probabilities. We compare Nf3 and Nc3 by subtracting their scores. Helping one move <em>relative</em> to the other does not necessarily raise its own score or indicate that it would win.</p><p>An edit moves the activation at one square toward the average of the other 63 squares in that feature map. 0% does nothing, 50% is halfway, and 100% uses the average. The percentages describe the change <em>inside</em> the model, not the change in its preference. For a stack the same edit is applied at that square in each checked layer. Each later layer sees the true output of the earlier edits.</p><p>The board shows ranks 1–4 in the mover frame. The arrows in the cohort view are a schematic of the two move choices, not a reconstruction of every position. We used one eligible position from each of 128 early blitz games, plus the starting board at equal 1500 Elo. These tests show dependence under these edits, not why the preference was learned or whether it should be corrected.</p></details>
+</main><script type="application/json" id="story-data">__STORY_DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('story-data').textContent);
+const $=id=>document.getElementById(id);
+const labels=['Stem','Block 1','Block 2','Block 3','Block 4','Block 5','Last CNN map'];
+const short=['Stem','B1','B2','B3','B4','B5','Last'];
+const anchors=d.stackSquares, colors=['#00695b','#a7462d','#4878ac','#8a659d'];
+const square=s=>'abcdefgh'[s%8]+(Math.floor(s/8)+1);
+const gap=x=>x[0]-x[1];
+const signed=x=>Math.abs(x)<.005?'0.00':(x>0?'+':'')+x.toFixed(2);
+const pct=x=>(100*x).toFixed(0)+'%';
+const curr=()=>d.cohorts[$('cohort').value];
+const early=()=> $('cohort').value==='early';
+const single=(l,si,s)=>curr().layers[d.layers[l]].after[si][s];
+const reduction=(l,si,s)=>gap(curr().base)-gap(single(l,si,s));
+const cap=Math.ceil(Math.max(1,...Object.values(d.cohorts).flatMap(c=>d.layers.flatMap(l=>c.layers[l].after.flatMap(v=>v.map(p=>Math.abs(gap(c.base)-gap(p))))))));
+let layer=3, dose=4, sq=anchors[0];
+let mask=34, comboSq=6;
+function rgb(v,s,scale=cap){const base=(s%8+Math.floor(s/8))%2?[249,250,242]:[226,235,221],to=v>=0?[110,180,158]:[230,143,108],a=Math.min(1,Math.abs(v)/scale);return 'rgb('+base.map((x,i)=>Math.round(x+(to[i]-x)*a)).join(',')+')';}
+
+const stackCap=Math.ceil(Math.max(1,...Object.values(d.cohorts).map(c=>c.layerMaps.reduce((m,mode)=>mode.reduce((v,ss)=>ss.reduce((b,z)=>Math.max(b,Math.abs(gap(z)-gap(c.base))),v),m),0))));
+function arrows(){
+ const paths=[['M650 345 L650 150 L575 150','#126451','nf3'],['M150 345 L150 150 L225 150','#934923','nc3']];
+ $('move-arrows').innerHTML='<svg class="move-arrows" viewBox="0 0 800 400" aria-hidden="true"><defs>'+paths.map(([p,c,id])=>'<marker id="arrow-'+id+'" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="2.2" markerHeight="2.2" orient="auto-start-reverse"><path d="M0 0 L12 6 L0 12 Z" fill="'+c+'"/></marker>').join('')+'</defs>'+paths.map(([p,c,id])=>'<path data-move="'+id+'" d="'+p+'" stroke="'+c+'" stroke-width="13" stroke-opacity=".86" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow-'+id+')"/>').join('')+'</svg>';
+}
+function strengthText(v){return ['0% leaves the activation unchanged.','25% moves the activation a quarter of the way toward the reference.','50% moves the activation halfway toward the reference.','75% moves the activation three-quarters of the way toward the reference.','100% replaces the activation with the reference.'][v]+' The reference is the average activation on the other squares.';}
+function direction(delta){return Math.abs(delta)<.005?'No change in the gap':delta>0?'Nf3 gains relative to Nc3':'Nc3 gains relative to Nf3';}
+function button(container,label,f){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=label;b.addEventListener('click',f);$(container).append(b);return b;}
+function observe(){
+ const c=curr();
+ $('observe-note').textContent=early()?'In 128 early blitz positions from different games, Nf3 and Nc3 were both legal. Other moves could still rank first.':'The starting board is a single fixed example with both players set to 1500 Elo. It is not a frequency estimate.';
+ if(early()){
+  $('freq').innerHTML=[['Maia’s top legal move',c.top],['What players chose',c.human]].map(([label,v])=>'<div class="card"><h3>'+label+'</h3><small>Same '+c.n+' positions</small>'+v.map((q,i)=>'<div class="frequency"><span>'+(i?'Nc3':'Nf3')+'</span><span class="track"><i style="width:'+pct(q/c.n)+';background:'+colors[i]+'"></i></span><strong>'+q+' / '+c.n+'</strong></div>').join('')+'</div>').join('');
+  $('observe-call').textContent='Head-to-head, Maia scores Nf3 above Nc3 in '+c.headToHead+' of '+c.n+' positions. The two moves were equally frequent among the humans in this sample.';
+ }else{
+  $('freq').innerHTML=['Nf3','Nc3'].map((m,i)=>'<div class="card"><h3>'+m+'</h3><div class="evidence"><b class="big">'+pct(c.modelProbability[i])+'</b><small>Maia’s policy probability</small></div></div>').join('');
+  $('observe-call').textContent='The starting gap is '+signed(gap(c.base))+' logits. Switch to early blitz for human frequencies and multiple boards.';
+ }
+}
+function setup(){
+ labels.forEach((v,i)=>button('single-layers',short[i],()=>{layer=i;locate();}).title=v);
+ d.strengths.forEach((v,i)=>button('single-dose',pct(v),()=>{dose=i;locate();}));
+ for(let r=3;r>=0;r--) for(let col=0;col<8;col++){
+  const s=r*8+col,b=document.createElement('button');b.type='button';b.className='sq';b.dataset.square=s;
+  b.innerHTML='<span class="name">'+square(s)+'</span><span class="piece" aria-hidden="true"></span><span class="score"></span>';
+  b.addEventListener('click',()=>{sq=s;locate();});
+  b.addEventListener('keydown',e=>{const off={ArrowLeft:-1,ArrowRight:1,ArrowUp:8,ArrowDown:-8}[e.key];if(!off)return;e.preventDefault();const n=s+off;if(n<0||n>31||(Math.abs(off)===1&&Math.floor(n/8)!==Math.floor(s/8)))return;sq=n;locate();$('board').querySelector('[data-square="'+n+'"]').focus();});
+  $('board').append(b);
+ }
+
+ arrows();
+ $('show-arrows').addEventListener('change',()=>{$('move-arrows').hidden=!$('show-arrows').checked;});
+ for(let i=0;i<7;i++){
+  const label=document.createElement('label');
+  label.innerHTML='<input type="checkbox" id="mask-'+i+'"><span>'+labels[i]+'</span>';
+  $('mask-toggles').append(label);
+  $('mask-'+i).addEventListener('change',()=>{mask^=(1<<i);combo();});
+ }
+ for(const [id,value] of [['none',0],['early-preset',7],['late-preset',112],['all',127]])
+   $(id).addEventListener('click',()=>{mask=value;combo();});
+ for(let row=3;row>=0;row--)for(let col=0;col<8;col++){
+   const s=row*8+col,b=document.createElement('button');b.type='button';b.className='sq';b.dataset.square=s;
+   b.innerHTML='<span class="name">'+square(s)+'</span><span class="piece" aria-hidden="true"></span>';
+   b.addEventListener('click',()=>{comboSq=s;combo();});$('combo-board').append(b);
+ }
+ $('combo-dose').addEventListener('change',combo);
+ $('spark-key').innerHTML=anchors.map((s,i)=>'<span><i style="background:'+colors[i]+'"></i>'+square(s)+'</span>').join('');
+ $('cohort').addEventListener('change',render);
+}
+function preset(a,b){edits=[{layer:1,sq:a,dose:1},{layer:5,sq:b,dose:1}];stack();}
+function spark(){
+ const x=i=>23+i*43,y=v=>49-39*v/cap;
+ const lines=anchors.map((s,k)=>'<polyline points="'+short.map((_,i)=>x(i)+','+y(-reduction(i,dose,s))).join(' ')+'" fill="none" stroke="'+colors[k]+'" stroke-width="2.4"/>').join('');
+ $('spark').innerHTML='<svg class="sketch" role="img" aria-label="Origin and destination square effects across layers" viewBox="0 0 304 105"><path d="M23 49H281" stroke="#a1afa1" stroke-dasharray="4 3"/><path d="M'+x(layer)+' 7V89" stroke="#a1afa1"/>'+lines+short.map((s,i)=>'<text x="'+x(i)+'" y="103" font-size="9" text-anchor="middle" fill="#435849">'+s+'</text>').join('')+'</svg>';
+}
+function locate(){
+ const c=curr(),vals=single(layer,dose,sq);
+ for (const [i,b] of [...$('single-layers').children].entries())b.setAttribute('aria-pressed',String(i===layer));
+ for (const [i,b] of [...$('single-dose').children].entries())b.setAttribute('aria-pressed',String(i===dose));
+ for(const b of $('board').children){
+  const s=+b.dataset.square,v=-reduction(layer,dose,s);
+  const piece=s<8?'????????'[s]:s<16?'?':'';
+  b.style.background=rgb(v,s);b.setAttribute('aria-pressed',String(s===sq));b.setAttribute('aria-label',square(s)+', change in Nf3 lead: '+signed(v)+' logit points');
+  b.children[1].textContent=early()&&anchors.includes(s)?'':!early()?piece:'';
+  b.children[2].textContent=anchors.includes(s)||s===sq?signed(v):'';
+ }
+ $('map-caption').textContent='Ranks 1-4, from the mover’s side. Fixed color scale: �'+cap+' logits.'+(early()?' The map averages different board positions.':'');
+ $('single-head').textContent=labels[layer]+' � '+square(sq);
+ const change=gap(vals)-gap(c.base);
+ $('single-number').textContent=signed(change); $('single-direction').textContent=direction(change)+' · logit points'; $('dose-explain').textContent=strengthText(dose);
+ $('single-scores').innerHTML=['Nf3','Nc3'].map((m,i)=>'<tr><th>'+m+'</th><td>'+signed(c.base[i])+'</td><td>'+signed(vals[i])+'</td></tr>').join('');
+ const ci=c.layers[d.layers[layer]].ci?.[square(sq)]?.[dose];
+ $('single-ci').textContent=ci?'95% game-resampling interval for the gap change: ['+signed(-ci[1])+', '+signed(-ci[0])+'] logits.':early()?'Intervals are available on g1, b1, f3 and c3.':'Single board and Elo setting; no sampling interval.';
+ spark();
+}
+
+function combo(){
+ const c=curr(),dose=+$('combo-dose').value, base=gap(c.base);
+ const values=c.layerMaps[mask][dose], picked=values[comboSq], after=gap(picked), change=after-base;
+ for(let i=0;i<7;i++)$('mask-'+i).checked=!!(mask&(1<<i));
+ const n=labels.filter((_,i)=>mask&(1<<i)).length;
+ $('active-count').textContent=n+(n===1?' layer active':' layers active');
+ $('combo-explain').textContent=strengthText(dose?4:2);
+ for(const b of $('combo-board').children){
+  const pos=+b.dataset.square, v=gap(values[pos])-base;
+  b.style.background=rgb(v,pos,stackCap);b.setAttribute('aria-pressed',String(pos===comboSq));
+  b.setAttribute('aria-label',square(pos)+', gap change '+signed(v)+' logit points');
+  b.children[1].textContent=pos===comboSq?signed(v):'';
+ }
+ $('combo-head').textContent='Result at '+square(comboSq);
+ $('combo-gap').textContent=signed(after);
+ $('combo-scores').innerHTML=['Nf3','Nc3'].map((m,i)=>'<tr><th>'+m+'</th><td>'+signed(c.base[i])+'</td><td>'+signed(picked[i])+'</td></tr>').join('');
+ $('combo-line').textContent=n===0?'No layers are selected. The scores match the original model and every tile shows zero change.':
+  'Original gap '+signed(base)+' → edited gap '+signed(after)+'. Change: '+signed(change)+' logit points. '+direction(change)+'.';
+ $('combo-scale').textContent='Fixed across all combinations: ±'+stackCap+' logit points. Tap any square to see both scores.';
+}
+function render(){observe();locate();combo();}
+setup();render();
+</script></body></html>

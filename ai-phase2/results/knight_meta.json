@@ -1,0 +1,7 @@
+{
+ "n_positions": 239456,
+ "n_games": 10000,
+ "bootstrap_reps": 1000,
+ "seed": 20261206,
+ "agreement_with_phase1_maia_move": 0.9999958238674328
+}

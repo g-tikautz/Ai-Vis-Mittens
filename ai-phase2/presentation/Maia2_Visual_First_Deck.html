@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maia-2: one stubborn guess</title>
+<style>
+/* VOICE: calm science explainer for a lay audience; visual first, one takeaway line per slide.
+   IDEA: a funnel that narrows from the whole game to one square, then zooms back out.
+   PICTURE: the same chessboard and colours throughout, drawing the actual moves; matched bar charts.
+   COLOUR and TYPE: warm paper ground; orange = Maia's guess, blue = what people played; Figtree.
+   LAYOUT: 1600x900 stage scaled to fit; takeaway at top, graphic carries the rest. */
+:root{--bg:#FBF8F2;--ink:#1F1D1A;--mute:#5E5850;--line:#DCD4C6;--maia:#D9731F;--human:#2563A8;--ctrl:#A39C91;--card:#F2ECE1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#2A2724;overflow:hidden}
+body{font-family:"Figtree","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--bg);transform-origin:center;overflow:hidden}
+.slide{position:absolute;inset:0;padding:64px 90px 90px;opacity:0;visibility:hidden;transition:opacity .45s}
+.slide.on{opacity:1;visibility:visible}
+h1{font-size:56px;line-height:1.08;margin:0 0 30px;font-weight:800;text-wrap:balance;max-width:1150px}
+h2{font-size:46px;line-height:1.1;margin:0 0 30px;font-weight:800;text-wrap:balance;max-width:1150px}
+.kick{font-size:19px;color:var(--mute);margin-bottom:12px;font-weight:600}
+.lbl{font-size:21px;font-weight:600}
+.tiny{font-size:18px;color:var(--mute);line-height:1.4}
+.m{color:var(--maia)}.h{color:var(--human)}
+.row{display:flex;gap:56px;align-items:center}
+.chip{display:inline-block;font-size:18px;padding:7px 14px;border-radius:20px;background:var(--card);margin:0 8px 8px 0}
+.chip b{font-weight:700}
+.board svg{display:block}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="stage">
+ 
+<style>
+#funnel{position:absolute;top:24px;right:40px;display:flex;gap:6px;z-index:5;align-items:center;transition:opacity .3s}
+#funnel b{font-size:14px;font-weight:600;padding:5px 11px;border-radius:20px;background:#EFEAE0;color:#8A8378;white-space:nowrap}
+#funnel b.cur{background:var(--ink);color:#fff}
+#funnel b.done{background:#E2DACB;color:#5E5850}
+#funnel i{color:#B9B1A4;font-style:normal;font-size:14px}
+.bars{display:grid;gap:20px}
+.bar .lbl{margin-bottom:8px}
+.track{position:relative;height:46px;background:#EFEAE0;border-radius:0 6px 6px 0}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 5px 5px 0;background:var(--c);width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.slide.on .fill{width:var(--w)}
+.val{position:absolute;top:50%;transform:translateY(-50%);font-size:22px;font-weight:700;white-space:nowrap;left:calc(var(--w) + 14px)}
+.val.in{left:auto;right:calc(100% - var(--w) + 16px);color:#fff}
+.axis{display:flex;justify-content:space-between;font-size:16px;color:var(--mute);margin-top:-10px}
+</style>
+<div id="funnel"></div>
+ 
+<!-- 1 · problem: input → output -->
+<style>
+.io{display:flex;align-items:center;gap:36px;margin-top:8px}
+.io .cap{font-size:19px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.arrowR{font-size:64px;color:#B9B1A4;line-height:1}
+.rank{width:440px;display:grid;gap:8px}
+.rank div{display:flex;align-items:center;gap:16px;font-size:22px;padding:11px 16px;border-radius:8px;background:var(--card);color:#8A8378}
+.rank div b{width:32px;font-size:20px;color:#8A8378}
+.rank .top{background:#FBE7D5;color:var(--ink);font-weight:700}
+.rank .top b{color:var(--maia)}
+.rank .dots{background:none;padding:0 16px;font-size:22px}
+</style>
+<section class="slide" data-stage="0">
+ <div class="kick">Maia-2 · our segment</div>
+ <h1>Chess engines look for the best move. Maia-2 guesses a <span class="h">person's</span> move.</h1>
+ <div class="io">
+  <div><div class="cap">Input: board + both players' ratings</div><div class="board" id="b1"></div></div>
+  <div class="arrowR">→</div>
+  <div>
+   <div class="cap">Output: all 20 legal moves, ranked</div>
+   <div class="rank">
+    <div class="top"><b>1</b>Right knight jump</div>
+    <div><b>2</b>another legal move</div>
+    <div><b>3</b>another legal move</div>
+    <div class="dots">⋮</div>
+    <div><b>20</b>another legal move</div>
+   </div>
+   <div style="margin-top:26px"><span class="chip"><b>Data</b> rated Lichess games</span><span class="chip"><b>Model</b> CNN + attention</span></div>
+  </div>
+ </div>
+</section>
+ 
+<!-- 2 · knight -->
+<section class="slide" data-stage="0">
+ <div class="row" style="height:100%">
+  <div style="flex:1"><h2>The knight moves in an L, and can jump over pieces.</h2></div>
+  <div class="board" id="b2" style="cursor:pointer"></div>
+ </div>
+</section>
+ 
+<!-- 3 · mismatch -->
+<style>
+.leg{display:grid;gap:18px;margin-top:10px}
+.leg div{display:flex;gap:16px;align-items:center;font-size:24px}
+.leg i{width:46px;height:10px;border-radius:5px;background:var(--c);flex:none}
+</style>
+<section class="slide" data-stage="1">
+ <div class="row" style="height:100%">
+  <div style="flex:1">
+   <div class="kick">Phase I</div>
+   <h2>On move one, people and Maia disagree.</h2>
+   <div class="leg">
+    <div><i style="--c:var(--human)"></i><span><b class="h">People</b> usually push a centre pawn</span></div>
+    <div><i style="--c:var(--maia)"></i><span><b class="m">Maia's</b> top guess: right knight</span></div>
+   </div>
+  </div>
+  <div class="board" id="b3"></div>
+ </div>
+</section>
+ 
+<!-- 4 · count -->
+<section class="slide" data-stage="1">
+ <div class="kick">Phase I · same starting board, 10,000 rated games</div>
+ <h2>Maia ranked the knight first every time. People played it 354 times.</h2>
+ <div class="bars" style="max-width:1320px;margin-top:50px">
+  <div class="bar" title="10,000 of 10,000 games"><div class="lbl">Maia's top pick was the right knight</div>
+   <div class="track"><div class="fill" style="--c:var(--maia);--w:100%"></div><div class="val in" style="--w:100%">10,000 of 10,000 games</div></div></div>
+  <div class="bar" title="354 of 10,000 games (3.54%)"><div class="lbl">The person actually played it</div>
+   <div class="track"><div class="fill" style="--c:var(--human);--w:3.54%"></div><div class="val" style="--w:3.54%">354 of 10,000 games (about 1 in 28)</div></div></div>
+  <div class="axis"><span>0</span><span>10,000 games</span></div>
+ </div>
+ <p class="tiny" style="margin:18px 0 34px">Counts top picks, not Maia's confidence.</p>
+ <span class="chip"><b>Other pair</b> other skill levels, same 10,000 games → top pick unchanged</span>
+</section>
+ 
+<!-- 5 · when -->
+<section class="slide" data-stage="2">
+ <div class="kick">Phase I · Black's first reply, 10,000 games</div>
+ <h2>It repeats on Black's first move, then fades.</h2>
+ <div class="row" style="align-items:flex-start;gap:70px">
+  <div style="flex:1;padding-top:30px">
+   <div class="bars">
+    <div class="bar" title="9,965 of 10,000"><div class="lbl">Maia's top pick was Black's right knight</div>
+     <div class="track"><div class="fill" style="--c:var(--maia);--w:99.65%"></div><div class="val in" style="--w:99.65%">9,965 of 10,000</div></div></div>
+    <div class="bar" title="1,003 of 10,000"><div class="lbl">The person actually played it</div>
+     <div class="track"><div class="fill" style="--c:var(--human);--w:10.03%"></div><div class="val" style="--w:10.03%">1,003 of 10,000</div></div></div>
+    <div class="axis"><span>0</span><span>10,000 games</span></div>
+   </div>
+   <p class="tiny" style="margin-top:28px;font-size:21px;color:var(--ink)">A few moves later: gap much smaller.</p>
+  </div>
+  <div><div class="board" id="b5"></div><p class="tiny" style="margin:8px 0 0">Example: after White's first move</p></div>
+ </div>
+</section>
+ 
+<!-- 6 · zoom inside -->
+<style>
+.zwrap{position:relative;width:520px;height:520px;overflow:hidden;border-radius:6px;flex:none}
+.zwrap svg{transition:transform 1.5s cubic-bezier(.45,0,.2,1);transform-origin:81.25% 93.75%}
+.s6.st1 .zwrap svg{transform:translate(-31.25%,-43.75%) scale(3.2)}
+.s6 .inner{opacity:0;transition:opacity .6s}
+.s6.st1 .inner{opacity:1;transition-delay:1.1s}
+.s6 .zl{position:absolute;left:0;bottom:-34px;font-size:18px;color:var(--mute);font-weight:600}
+</style>
+<section class="slide s6" data-stage="3" data-steps="1">
+ <div class="kick">Phase II · what inside Maia drives this guess?</div>
+ <h2>Inside Maia, every board square has its own signal.</h2>
+ <div class="row" style="gap:48px;align-items:flex-start">
+  <div style="position:relative"><div class="zwrap" id="b6"></div><div class="zl">Board Maia sees</div></div>
+  <div class="arrowR inner" style="margin-top:200px">→</div>
+  <div class="inner">
+   <div class="lbl" style="margin-bottom:12px">Inside one processing block: 64 square signals</div>
+   <div id="L6"></div>
+   <p class="tiny" style="margin-top:12px"><b class="m">■</b> right knight's square · shading illustrative<br>Read and edited: spatial CNN activations</p>
+  </div>
+ </div>
+</section>
+ 
+<!-- 7 · square edit -->
+<style>
+.ed{display:grid;grid-template-columns:1fr 250px 1fr;gap:20px;align-items:stretch;margin-top:-6px}
+.pn{background:var(--card);border-radius:12px;padding:18px 22px}
+.pn h3{margin:0 0 12px;font-size:22px}
+.pn .pics{display:flex;align-items:center;gap:14px}
+.pn .pics .tiny{font-size:15px;margin-top:4px;text-align:center}
+.pn .big{font-size:62px;font-weight:800;line-height:1;margin-top:16px}
+.pn .big small{font-size:24px;font-weight:600;color:var(--mute)}
+.mid{display:flex;flex-direction:column;justify-content:center;gap:16px}
+.mid div{font-size:20px;font-weight:600;display:flex;gap:10px;align-items:center}
+.mid div i{font-style:normal;width:28px;height:28px;border-radius:14px;display:grid;place-items:center;font-size:16px;background:#E2DACB;flex:none}
+.mid div.ch i{background:var(--maia);color:#fff}
+</style>
+<section class="slide" data-stage="3">
+ <div class="kick">Phase II · 128 early positions where either knight could jump out</div>
+ <h2>Change one internal signal, and the knight is never the top pick.</h2>
+ <div class="ed">
+  <div class="pn">
+   <h3>Original</h3>
+   <div class="pics"><div><div class="board" id="b7a"></div><div class="tiny">example board</div></div><div><div id="L7a"></div><div class="tiny">inside one block</div></div></div>
+   <div class="big m">57 <small>of 128</small></div>
+  </div>
+  <div class="mid">
+   <div><i>=</i>same board</div>
+   <div><i>=</i>same legal moves</div>
+   <div class="ch"><i>≠</i>one internal signal changed</div>
+  </div>
+  <div class="pn">
+   <h3>Edited</h3>
+   <div class="pics"><div><div class="board" id="b7b"></div><div class="tiny">example board</div></div><div><div id="L7b"></div><div class="tiny"><b class="m">▨</b> = average of other 63</div></div></div>
+   <div class="big m">0 <small>of 128</small></div>
+  </div>
+ </div>
+ <p class="tiny" style="margin-top:16px">Count: positions where the right knight was Maia's top pick among <b>all</b> legal moves. Shows the signal matters now, not why Maia learned it.</p>
+</section>
+ 
+<!-- 8 · training clue -->
+<style>
+.games{display:grid;gap:16px;margin-top:56px}
+.g{display:flex;gap:4px}
+.g i{width:28px;height:60px;border-radius:3px;background:#5E5850;flex:none}
+.g i.sk{background:repeating-linear-gradient(135deg,#E6DDCC 0 6px,#CFC4AF 6px 9px)}
+.gk{display:flex;gap:40px;margin-top:22px;font-size:20px;color:var(--mute);align-items:center}
+.gk i{display:inline-block;width:24px;height:24px;border-radius:3px;vertical-align:middle;margin-right:10px}
+</style>
+<section class="slide" data-stage="4">
+ <div class="kick">A possible reason</div>
+ <h2>Clue: Rapid training skipped each game's first ten half-moves.</h2>
+ <div class="games" id="games"></div>
+ <div class="gk"><span><i style="background:repeating-linear-gradient(135deg,#E6DDCC 0 6px,#CFC4AF 6px 9px)"></i>not used in training</span><span><i style="background:#5E5850"></i>used</span><span>one row = one game · one cell = one player's move</span></div>
+</section>
+ 
+<!-- 9 · refit test -->
+<style>
+.sch{width:500px;flex:none}
+.dcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dcards div{border-radius:8px;padding:12px 14px;font-size:18px;line-height:1.3;color:#fff;font-weight:600}
+.eq{text-align:center;font-size:16px;color:var(--mute);margin:6px 0 4px}
+.down{text-align:center;color:#B9B1A4;font-size:28px;line-height:1}
+.stack div{border-radius:8px;padding:12px 16px;font-size:19px;margin-top:8px;display:flex;justify-content:space-between}
+.stack .sc{border:3px solid var(--maia);background:#FBE7D5;font-weight:700}
+.stack .fz{background:#E2DACB;color:#5E5850}
+.test{margin-top:16px;font-size:18px;padding:10px 14px;border:2px dashed #B9B1A4;border-radius:8px}
+.grp{margin-bottom:22px}.grp h3{font-size:21px;margin:0 0 10px}
+.grp .track{height:40px}
+</style>
+<section class="slide" data-stage="4">
+ <div class="kick">Test of the clue · matched refits</div>
+ <h2>Early examples lifted human matches from about 1 in 10 to 4 in 10.</h2>
+ <div class="row" style="align-items:flex-start;gap:60px">
+  <div class="sch">
+   <div class="dcards"><div style="background:var(--ctrl)">A · extra later-game examples</div><div style="background:var(--human)">B · early examples, other openings</div></div>
+   <div class="eq">equal amounts of data</div>
+   <div class="down">↓</div>
+   <div class="stack">
+    <div class="sc"><span>Final move scorer</span><span>refit</span></div>
+    <div class="fz"><span>Internal layers</span><span>frozen</span></div>
+    <div class="fz"><span>Internal layers</span><span>frozen</span></div>
+   </div>
+   <div class="test">Test: 2 opening boards neither refit saw</div>
+  </div>
+  <div style="flex:1">
+   <div class="lbl" style="margin-bottom:16px">Top guesses that matched the person's move</div>
+   <div class="grp"><h3>Blitz model</h3>
+    <div class="bars" style="gap:10px">
+     <div class="track" title="A: 10.2%"><div class="fill" style="--c:var(--ctrl);--w:10.2%"></div><div class="val" style="--w:10.2%">A · 10.2%</div></div>
+     <div class="track" title="B: 37.6%"><div class="fill" style="--c:var(--human);--w:37.6%"></div><div class="val" style="--w:37.6%">B · 37.6%</div></div>
+    </div></div>
+   <div class="grp"><h3>Rapid model</h3>
+    <div class="bars" style="gap:10px">
+     <div class="track" title="A: 10.3%"><div class="fill" style="--c:var(--ctrl);--w:10.3%"></div><div class="val" style="--w:10.3%">A · 10.3%</div></div>
+     <div class="track" title="B: 43.3%"><div class="fill" style="--c:var(--human);--w:43.3%"></div><div class="val" style="--w:43.3%">B · 43.3%</div></div>
+    </div></div>
+   <div class="axis" style="margin-top:-6px"><span>0%</span><span>100%</span></div>
+   <p class="tiny" style="margin-top:18px">B still ranks the right knight above the left knight.</p>
+  </div>
+ </div>
+</section>
+ 
+<!-- 10 · zoom out -->
+<style>
+.fn{display:grid;gap:10px;justify-items:center;margin-top:-4px}
+.fn div{display:grid;grid-template-columns:210px 1fr auto;gap:22px;align-items:center;background:var(--card);border-radius:10px;padding:13px 24px;font-size:20px;line-height:1.3;opacity:0;transform:scaleX(.6)}
+.fn div b{font-size:21px}
+.fn em{font-style:normal;font-size:16px;font-weight:700;padding:5px 11px;border-radius:14px;white-space:nowrap;background:#E2DACB}
+.fn em.ok{background:#DCE8F5;color:#1D4F86}
+.fn em.no{background:#F6DCCB;color:#8A3E0B}
+.slide.on .fn div{animation:out .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes out{to{opacity:1;transform:none}}
+</style>
+<section class="slide" data-stage="5">
+ <h2>Zooming back out: a blind spot where training data was thin.</h2>
+ <div class="fn" id="fn"></div>
+</section>
+ 
+<!-- 11 · AI reflection -->
+<style>
+.flow{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:stretch;margin-top:10px}
+.flow>div:not(.ar){background:var(--card);border-radius:12px;padding:20px 22px;font-size:22px;line-height:1.35}
+.flow .ar{display:grid;place-items:center;font-size:36px;color:#B9B1A4}
+.flow b{display:block;font-size:17px;color:var(--mute);margin-bottom:6px}
+.flow .x{border-top:5px solid #B4472A}.flow .v{border-top:5px solid var(--human)}
+.hum{margin-top:44px}
+</style>
+<section class="slide" data-stage="-1">
+ <div class="kick">Working with AI</div>
+ <h2>AI sped up exploring. Humans decided what the evidence can claim.</h2>
+ <div class="flow">
+  <div><b>AI suggested</b>A square-by-square attention map</div><div class="ar">→</div>
+  <div class="x"><b>We caught</b>That attention runs over feature channels, not board squares</div><div class="ar">→</div>
+  <div class="v"><b>We used</b>Spatial CNN activations + controlled edits</div>
+ </div>
+ <div class="hum">
+  <span class="chip"><b>AI helped</b> exploring interventions · drafting visual alternatives</span><br>
+  <span class="chip"><b>Human calls</b> what to compare · what metrics mean · which claims hold</span>
+ </div>
+</section>
+ 
+<!-- Backups -->
+<section class="slide" data-stage="-1">
+ <div class="kick">Backup A · a separate measure from 57 → 0</div>
+ <h2>Knight vs knight: does the right one outscore the left?</h2>
+ <div class="bars" style="max-width:1300px;margin-top:40px">
+  <div class="bar"><div class="lbl">No edit</div><div class="track"><div class="fill" style="--c:var(--maia);--w:75.8%"></div><div class="val" style="--w:75.8%">97 of 128</div></div></div>
+  <div class="bar"><div class="lbl">Right knight's square edited</div><div class="track"><div class="fill" style="--c:var(--maia);--w:3.9%"></div><div class="val" style="--w:3.9%">5 of 128</div></div></div>
+  <div class="bar"><div class="lbl">Left knight's square edited</div><div class="track"><div class="fill" style="--c:var(--maia);--w:97.7%"></div><div class="val in" style="--w:97.7%">125 of 128</div></div></div>
+  <div class="axis"><span>0</span><span>128 positions</span></div>
+ </div>
+</section>
+ 
+<section class="slide" data-stage="-1">
+ <div class="kick">Backup B · other pair's rating comparison</div>
+ <h2>Other skill levels changed Maia's confidence, not its top pick.</h2>
+ <span class="chip">Same 10,000-game sample → robustness check, not independent replication</span>
+</section>
+ 
+<section class="slide" data-stage="-1">
+ <div class="kick">Backup C · readable is not the same as used</div>
+ <h2>"Attacked and undefended" is easier to read inside Maia than from the board.</h2>
+ <div class="bars" style="max-width:1300px;margin-top:30px">
+  <div class="bar"><div class="lbl">Simple reader on the raw board</div><div class="track"><div class="fill" style="--c:var(--ctrl);--w:47.6%"></div><div class="val" style="--w:47.6%">0.738</div></div></div>
+  <div class="bar"><div class="lbl">Simple reader on Maia's block 5</div><div class="track"><div class="fill" style="--c:var(--maia);--w:94.4%"></div><div class="val in" style="--w:94.4%">0.972</div></div></div>
+  <div class="axis"><span>0.5 = coin flip</span><span>1.0 = sorts every case right</span></div>
+ </div>
+ <p class="tiny" style="margin-top:22px">Held-out games. A related edit also changed other moves, so readable ≠ used.</p>
+</section>
+ 
+<style>
+#notes{position:absolute;left:0;right:0;bottom:0;background:rgba(31,29,26,.96);color:#F4EFE6;padding:22px 90px 70px;font-size:21px;line-height:1.45;z-index:20;display:none;max-height:58%;overflow:auto}
+#notes.show{display:block}
+#notes h4{margin:0 0 6px;font-size:15px;color:#C9BFAF;font-weight:600}
+#notes .t{color:#C9BFAF;font-size:17px;margin-top:12px}
+#ctl{position:absolute;right:28px;bottom:22px;display:flex;gap:8px;align-items:center;z-index:30;font-size:16px;color:var(--mute)}
+#ctl button{font:inherit;font-weight:700;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+#ctl button:focus-visible{outline:3px solid var(--human)}
+#num{min-width:84px;text-align:center}
+#help{position:absolute;left:90px;bottom:30px;font-size:15px;color:#A39C91;z-index:30}
+</style>
+<div id="notes"></div>
+<div id="help">← → move · F fullscreen · N speaker notes</div>
+<div id="ctl"><button id="prev" aria-label="Previous">‹</button><span id="num"></span><button id="next" aria-label="Next">›</button><button id="fs" aria-label="Fullscreen">⛶</button><button id="nb" aria-label="Notes">N</button></div>
+</div>
+ 
+<script type="application/json" id="cues">
+[
+{"n":"Problem: input → output","t":"0:00–0:25","cue":"For centuries, people have searched for the best chess move. Maia-2 does something else: it guesses what a person will actually play. It learned from rated games on Lichess and is a neural network combining a convolutional part with attention. Input: a board plus both players' ratings. Output: every legal move, ranked. On the opening board, its number one is this knight move.","tech":"Maia-2: CNN + attention, conditioned on both players' ratings; trained on rated Lichess games (Blitz and Rapid variants). 20 legal moves in the starting position. Ranks 2–20 are shown generically on purpose: only rank 1 is used later."},
+{"n":"The knight's L-jump","t":"0:25–0:45","cue":"That piece is the knight, the horse. It moves in an L: two squares forward, one sideways. And it can jump: here, over its own pawn. Keep this move in mind.","tech":"g1–f3. Click the board or press R to replay."},
+{"n":"Phase I mismatch","t":"0:45–1:05","cue":"In Phase I we compared Maia's top guess with the move people really played. One mismatch kept coming back: on move one, most people push a centre pawn, in blue. Maia's top guess is the right knight, in orange.","tech":"Phase I attributes: board, both ratings, Maia's rank-1 move, the move actually played. Blue: e2–e4 (d2–d4 also common). Orange: g1–f3."},
+{"n":"How often","t":"1:05–1:35","cue":"How often? In ten thousand rated games, all starting from the same board, Maia put the knight first every time. People played it 354 times, about one game in 28. That counts top picks, not Maia's confidence. The other pair changed the skill levels Maia is told: its confidence moved, its top pick didn't. They reused the same games, so that's a robustness check, not an independent replication.","tech":"3.54% human frequency vs 100% rank-1 frequency. Confidence varied across rating pairs; rank 1 stayed the same."},
+{"n":"When it happens","t":"1:35–2:00","cue":"It repeats one move later on Black's side: Maia picks Black's matching knight in 9,965 of ten thousand games; people did it in about a thousand. A few moves later the gap is much smaller. So the mismatch lives at the start, and that set our Phase II question: what inside Maia drives it?","tech":"Black's equivalent knight: g8–f6. White's first move varies across games; the board shown is one example."},
+{"n":"Inside: one square","t":"2:00–2:25","cue":"Maia doesn't see a picture. Inside its convolutional layers, every board square keeps its own signal. [Click] We zoom into one square, the right knight's starting square, and look at its signal inside one processing block. If we change only that, does the guess change?","tech":"Spatial CNN activation: one vector per square at a given block. The grid shading is illustrative, not real values."},
+{"n":"The square edit","t":"2:25–3:00","cue":"Left: the original. Right: the edit. Same board, same legal moves; the knight's jump is still allowed. We changed one internal signal: at one block, the knight square's activation becomes the average of the other 63 squares. Over 128 early positions, the right knight was the top pick among all legal moves 57 times before, and zero times after. So this signal matters for the guess now. It doesn't show why Maia learned it, or that the edit would predict people better.","tech":"Mean-ablation of the g1 activation at one block (mean over the other 63 squares). Metric: right knight rank 1 among ALL legal moves, 57/128 → 0/128. The separate right-vs-left comparison (97 / 5 / 125 of 128) is Backup A; don't merge the two."},
+{"n":"Training clue","t":"3:00–3:15","cue":"Why would Maia learn this? A clue: the published training recipe for the Rapid version skipped the first ten half-moves of every game. The games were still used, just not their openings.","tech":"Ten plies = five moves per player."},
+{"n":"Refit test","t":"3:15–3:50","cue":"We tested the clue. We froze all internal layers and refit only the final move scorer, twice, with equal amounts of data: A, extra later-game examples; B, early examples from other openings. Neither saw the two test boards. Top guesses matching people went from about one in ten to about four in ten, for both Blitz and Rapid. B still ranks the right knight above the left one; other human moves just passed it. So early examples help, but that doesn't prove how the habit formed.","tech":"Held-out boards: after 1.e4 and after 1.d4, unseen by both refits. Top-1 human-move match, later-only vs early-example refit: Blitz 10.2% → 37.6%, Rapid 10.3% → 43.3%. The relative right-over-left knight preference was not removed."},
+{"n":"Zoom back out","t":"3:50–4:10","cue":"Zooming back out: across whole games, one guess kept missing on move one. It's strongest at the very start. One internal square signal carries it right now. Missing opening examples are a supported reason, not a proven one, and they didn't remove the knight preference itself.","tech":"Expectations: opening-specific confirmed; square signal matters confirmed (causal now, not origin); early examples help supported; removal of the right-over-left preference contradicted."},
+{"n":"AI reflection + handoff","t":"4:10–4:35","cue":"On working with AI: it was fast at exploring interventions and drafting visual alternatives. It also suggested a square-by-square attention map, but that attention runs over feature channels, not squares, so the map would have been mislabelled. We switched to spatial CNN activations and controlled edits. The human work was deciding what to compare, what each metric means, and what the evidence can claim. [Optional: one sentence, in your own words, on how your workflow changed between phases.] Over to [other pair].","tech":"Keep the handover to the other pair's own words; don't summarise their conclusions."},
+{"n":"Backup A","t":"if asked","cue":"Comparing only the two knights: the right one outscores the left in 97 of 128 positions. Editing the right knight's square drops that to 5; editing the left knight's square raises it to 125.","tech":"Pairwise right > left metric, not the rank-among-all-moves metric behind 57 → 0."},
+{"n":"Backup B","t":"if asked","cue":"The other pair's rating comparison: other skill levels changed Maia's confidence but not its top pick. Same games, so it's a robustness check, not an independent replication.","tech":"Same 10,000-game sample, different rating pair."},
+{"n":"Backup C","t":"if asked","cue":"A simple reader can find attacked, undefended pieces inside Maia much better than from the raw board. But a related edit also changed other moves, so readable doesn't mean used.","tech":"Linear probe on held-out games: AUC 0.972 at block 5 vs 0.738 on the raw board encoding."}
+]
+</script>
+<script>
+{
+const S=[...document.querySelectorAll('.slide')],CUES=JSON.parse(document.getElementById('cues').textContent),MAIN=11;
+const stage=document.getElementById('stage');
+const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`};
+addEventListener('resize',fit);fit();
+ 
+/* ---------- board ---------- */
+const G={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+const FONT="'DejaVu Sans','Segoe UI Symbol','Apple Symbols','Noto Sans Symbols2',serif";
+const start=()=>{const p={};'RNBQKBNR'.split('').forEach((t,i)=>{const f='abcdefgh'[i];p[f+'1']='w'+t;p[f+'2']='wP';p[f+'7']='bP';p[f+'8']='b'+t});return p};
+const xy=s=>[(s.charCodeAt(0)-97)*50+25,(8-+s[1])*50+25];
+const col={maia:'#D9731F',human:'#2563A8'};
+const pc=(x,y,t,w,op=1)=>`<text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="central" font-size="40" font-family="${FONT}" fill="${w?'#FFFDF8':'#24211E'}" stroke="#24211E" stroke-width="${w?1.3:.6}" paint-order="stroke" opacity="${op}">${G[t]}︎</text>`;
+function board(id,o={}){
+  const el=document.getElementById(id),sz=o.size||540,p=start();(o.moves||[]).forEach(([a,b])=>{p[b]=p[a];delete p[a]});
+  let s=`<svg viewBox="0 0 400 400" width="${sz}" height="${sz}" role="img" aria-label="${o.label||'Chessboard'}"><defs>`;
+  for(const k in col)s+=`<marker id="${id}${k}" viewBox="0 0 22 22" refX="2" refY="11" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L22,11L0,22z" fill="${col[k]}"/></marker>`;
+  s+='</defs>';
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++)s+=`<rect x="${f*50}" y="${r*50}" width="50" height="50" fill="${(r+f)%2?'#C4A67C':'#EDE3CC'}"/>`;
+  (o.hi||[]).forEach(h=>{const[x,y]=xy(h.sq);s+=`<rect x="${x-24}" y="${y-24}" width="48" height="48" fill="none" stroke="${h.c}" stroke-width="${h.w||3}" ${h.dash?'stroke-dasharray="5 4"':''}/>`});
+  for(const q in p){if((o.hide||[]).includes(q))continue;const[x,y]=xy(q);s+=pc(x,y,p[q][1],p[q][0]=='w')}
+  (o.arrows||[]).forEach(a=>{const[x1,y1]=xy(a.f),[x2,y2]=xy(a.t);let pts;
+    if(a.kn){const dx=Math.sign(x2-x1);pts=[[x1,y1],[x1,y2],[x2-dx*14,y2]]}else{const dy=Math.sign(y2-y1);pts=[[x1,y1],[x2,y2-dy*14]]}
+    s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col[a.c]}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".92" marker-end="url(#${id}${a.c})"/>`});
+  el.innerHTML=s+(o.extra||'')+'</svg>';
+}
+/* internal layer: 8x8 grid of square signals */
+const SH=Array.from({length:64},(_,i)=>.12+.5*((Math.sin(i*12.9898)*43758.5453)%1+1)%1);
+function layer(id,o={}){
+  const sz=o.size||220,gi=7*8+6;let s=`<svg viewBox="0 0 400 400" width="${sz}" height="${sz}" role="img" aria-label="${o.edit?'Internal signals with the knight square replaced by the average':'Internal signals, one per square'}"><defs><pattern id="${id}h" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#F6E2CC"/><rect width="5" height="12" fill="#D9731F" opacity=".6"/></pattern></defs><rect width="400" height="400" fill="#FFFDF8" rx="6"/>`;
+  for(let i=0;i<64;i++){const x=(i%8)*50,y=Math.floor(i/8)*50;
+    if(i===gi)s+=o.edit?`<rect x="${x+3}" y="${y+3}" width="44" height="44" rx="4" fill="url(#${id}h)"/>`:`<rect x="${x+3}" y="${y+3}" width="44" height="44" rx="4" fill="#D9731F"/>`;
+    else s+=`<rect x="${x+3}" y="${y+3}" width="44" height="44" rx="4" fill="#5E5850" opacity="${SH[i].toFixed(2)}"/>`}
+  s+=`<rect x="301" y="351" width="48" height="48" rx="5" fill="none" stroke="#D9731F" stroke-width="5"/></svg>`;
+  document.getElementById(id).innerHTML=s;
+}
+board('b1',{size:420,label:'Chess starting position',arrows:[{f:'g1',t:'f3',c:'maia',kn:1}]});
+board('b2',{size:600,hide:['g1'],hi:[{sq:'g2',c:'#2563A8',dash:1}],label:'The right knight jumps in an L over its pawn',
+  extra:`<polyline points="325,375 325,275 275,275" fill="none" stroke="#D9731F" stroke-width="4" stroke-dasharray="8 7" stroke-linejoin="round"/>${pc(325,375,'N',1,.28)}<g id="fly">${pc(325,375,'N',1)}</g>
+  <rect x="333" y="262" width="64" height="24" rx="12" fill="#fff" stroke="#D9731F"/><text x="365" y="278" text-anchor="middle" font-size="13" font-weight="700" fill="#24211E" font-family="Figtree,sans-serif">2 forward</text>
+  <rect x="263" y="216" width="74" height="24" rx="12" fill="#fff" stroke="#D9731F"/><text x="300" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#24211E" font-family="Figtree,sans-serif">1 sideways</text>`});
+board('b3',{size:600,label:'Blue: centre pawn push. Orange: right knight jump.',arrows:[{f:'e2',t:'e4',c:'human'},{f:'g1',t:'f3',c:'maia',kn:1}]});
+board('b5',{size:420,moves:[['e2','e4']],label:"Maia guesses Black's right knight",arrows:[{f:'g8',t:'f6',c:'maia',kn:1}]});
+board('b6',{size:520,hi:[{sq:'g1',c:'#D9731F',w:3}],label:"Zooming into the right knight's starting square"});
+board('b7a',{size:280,hi:[{sq:'g1',c:'#D9731F',w:4}],arrows:[{f:'g1',t:'f3',c:'maia',kn:1}],label:'Example position, original'});
+board('b7b',{size:280,hi:[{sq:'g1',c:'#D9731F',w:4}],arrows:[{f:'g1',t:'f3',c:'maia',kn:1}],label:'Same example position, edited run'});
+layer('L6',{size:400});layer('L7a',{size:230});layer('L7b',{size:230,edit:1});
+const fly=document.getElementById('fly');fly.style.transformBox='fill-box';fly.style.transformOrigin='center';
+const jump=()=>fly.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate(0,-50px) scale(1.3)',offset:.3},{transform:'translate(0,-100px) scale(1.15)',offset:.6},{transform:'translate(-50px,-100px) scale(1)'}],{duration:1800,delay:500,easing:'ease-in-out',fill:'both'});
+document.getElementById('b2').onclick=jump;
+ 
+document.getElementById('games').innerHTML=[44,36,40].map(n=>`<div class="g">${Array.from({length:n},(_,i)=>`<i class="${i<10?'sk':''}"></i>`).join('')}</div>`).join('');
+document.getElementById('fn').innerHTML=[
+ ['Whole game','Maia guesses human moves in rated games','',1420],
+ ['Recurring guess','Move one: right knight vs centre pawn (10,000 of 10,000 vs 354)','<em>Phase I</em>',1330],
+ ['When','Black\'s first reply too (9,965 vs 1,003); fades later','<em class="ok">opening-specific ✓</em>',1240],
+ ['One spot','One internal square signal: 57 → 0 of 128 top picks','<em class="ok">matters now ✓</em>',1150],
+ ['One reason','Early examples: about 1 → 4 in 10 matches','<em class="ok">helps ✓</em> <em class="no">knight preference stays ✗</em>',1080]
+].map(([a,b,c,w],i,arr)=>`<div style="width:${w}px;animation-delay:${(arr.length-1-i)*.22}s"><b>${a}</b><span>${b}</span><span>${c}</span></div>`).join('');
+ 
+/* ---------- funnel tracker ---------- */
+const ST=['Whole game','One recurring guess','When it happens','One spot inside','One possible reason'];
+const fun=document.getElementById('funnel');
+ 
+/* ---------- navigation ---------- */
+let cur=0,step=0;const notes=document.getElementById('notes');
+function show(i,st=0){
+  cur=Math.max(0,Math.min(S.length-1,i));step=st;
+  S.forEach((s,k)=>{s.classList.toggle('on',k===cur);s.classList.toggle('st1',k===cur&&step>=1)});
+  const g=+S[cur].dataset.stage;
+  fun.style.opacity=g<0?0:1;
+  fun.innerHTML=ST.map((t,k)=>`<b class="${g===5?'done':k===g?'cur':k<g?'done':''}">${t}</b>`).join('<i>›</i>');
+  document.getElementById('num').textContent=cur<MAIN?`${cur+1} / ${MAIN}`:`Backup ${'ABC'[cur-MAIN]}`;
+  const c=CUES[cur];notes.innerHTML=`<h4>${c.t} · speaking cue</h4><div>${c.cue}</div><div class="t">Technical note: ${c.tech}</div>`;
+  if(location.hash!=='#slide-'+(cur+1))history.replaceState(null,'','#slide-'+(cur+1));
+  if(cur===1)jump();
+}
+const next=()=>{const n=+(S[cur].dataset.steps||0);step<n?show(cur,step+1):show(cur+1)};
+const prev=()=>{step>0?show(cur,step-1):show(cur-1,+(S[cur-1]?.dataset.steps||0))};
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(MAIN-1);
+  else if(e.key==='f'||e.key==='F')fs();
+  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');
+  else if((e.key==='r'||e.key==='R')&&cur===1)jump();
+});
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+document.getElementById('fs').onclick=fs;document.getElementById('nb').onclick=()=>notes.classList.toggle('show');
+const m=location.hash.match(/^#slide-(\d+)$/);show(m?+m[1]-1:0);
+}
+</script>
+</body>
+</html>
