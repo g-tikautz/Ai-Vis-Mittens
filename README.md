@@ -1,84 +1,66 @@
-# Mittens: When and why does Maia-2 fail to predict the human move?
+# Team Mittens: Why does Maia-2 miss the human move?
 
-## Final submission and live presentation
+AI and Visualization · JKU · Winter 2026 · Vis4AI
 
-[Final recording (10:00)](https://drive.google.com/file/d/1jmWeaTY1ZMttWphX14RH4yomO3ahr75k/view?usp=sharing) · [Offline live deck and PDF](presentation/final/README.md) · [Final review gaps](FINAL_SUBMISSION_STATUS.md)
+We studied where Maia-2 disagrees with human chess players, whether those disagreements are actually bad moves, and what happens when we intervene on the model’s opening-knight preference.
 
-| Phase | Pair and method | Code and findings |
+## Start here
+
+| Item | What it shows |
+|---|---|
+| [Final recording (10:00)](https://drive.google.com/file/d/1jmWeaTY1ZMttWphX14RH4yomO3ahr75k/view?usp=sharing) | The two-phase investigation, with the original visualizations and the joint-knight experiment. |
+| [Live HTML deck](presentation/final/Mittens_Maia2_Both_Knights_Deck.html) · [PDF](presentation/final/Mittens_Maia2_Both_Knights_Deck.pdf) | Download the HTML for the interactive talk; use the PDF as the static backup. |
+| [Knight Explorer](presentation/final/Knight_Explorer_v6_Both_Knights.html) | Compare edits to internal activations and see how move scores and rankings change. |
+| [Speaking cues](presentation/final/Speaking_Cues_10min.md) · [Presentation guide](presentation/final/README.md) | Timed narration, keyboard controls, and the distinctions to keep clear in the demo. |
+
+## Task, model and data
+
+- **Task:** Predict what a human will play. A *miss* is a mismatch with the recorded human move, not necessarily poor chess.
+- **Model:** [Maia-2](https://github.com/CSSLab/maia2), with pretrained Blitz and Rapid checkpoints. It uses the board and both players’ rating buckets to score legal moves; it does not see the clock or move history.
+- **Data:** 10,000 rated standard Blitz/Rapid games from the [June 2024 Lichess database](https://database.lichess.org/), selected from games with engine evaluations. This gives 676,579 positions, including 669,759 with more than one legal move. Both ratings are 600–2800, and games have at least 20 half-moves. Stockfish at depth 12 evaluated the top, human and Maia moves on a stratified sample of 24,000 positions. Selection limits generalization, and positions in the same game are not independent.
+- **Approach:** Phase I looked at inputs and predictions. Phase II used saliency, activation probes and controlled edits to test which explanations the evidence supports. The pairs swapped AI-aided and human-only roles.
+
+## Evidence by phase and pair
+
+| Phase and pair | Entry point | What it contains |
 |---|---|---|
-| I | Pavao / Gergely, AI-aided | [ai-phase1](ai-phase1/), [Failure Atlas](ai-phase1/ai_phase1_out/maia2_failure_atlas.html) |
-| I | Gregor / Romeo, human-only | [non-ai-phase1](non-ai-phase1/), [notebook](non-ai-phase1/code-phase1.ipynb) |
-| II | Gregor / Romeo, AI-aided | [methods and results](ai-phase2/README.md), [team handoff](ai-phase2/TEAM_HANDOFF.md), [follow-up code](ai-phase2/followups/README.md) |
-| II | Pavao / Gergely, human-only | [Q1 notebook](non-ai-phase2/q1_nf3.ipynb), [Q1 findings](non-ai-phase2/FINDINGS.md), [Q2 notebook and conclusions](non-ai-phase2/Phase2-Q2-v2.ipynb), [process notes](non-ai-phase2/process_notes.md) |
+| I · AI-aided · Pavao and Gergely | [Failure Atlas](ai-phase1/ai_phase1_out/maia2_failure_atlas.html) · [Analysis notebooks and scripts](ai-phase1/) | Explore when Maia misses, then use Stockfish and positional sharpness to distinguish mistakes from good alternatives. |
+| I · Human-only · Gregor and Romeo | [Phase I notebook](non-ai-phase1/code-phase1.ipynb) · [Figures and tables](non-ai-phase1/) | Compare failure rates by game phase and time pressure, and use square heatmaps to locate the opening pattern. |
+| II · AI-aided · Gregor and Romeo | [Methods and results](ai-phase2/README.md) · [Findings notebook](ai-phase2/maia2_phase2_findings.ipynb) | Trace opening knight preference, test what layers encode, and edit square activations to measure changes in move rankings. |
+| II · Human-only · Pavao and Gergely | [Q1: opening preference and saliency](non-ai-phase2/q1_nf3.ipynb) · [Q2: poor-move probes](non-ai-phase2/Phase2-Q2-v2.ipynb) | Compare the opening preference by recorded rating, then test whether internal signals distinguish poor human and Maia moves. |
 
-[AI interaction records for both phases](ai-interactions/README.md) · [Phase I midpoint reflection](ai_reflection_midpoint.md) · [Phase II/end reflection for team review](ai_reflection_final.md)
+## What we found
 
-Exact source commits, preservation exceptions and outstanding confirmations are in the final handoff. Large regenerated data and checkpoints are excluded; reproduction instructions remain with each analysis.
+- **Disagreement is not the same as bad chess.** In the Phase I Stockfish sample, 40% of Maia misses were equally good alternatives; 17% were misses where Maia’s move was poor and the human move was sound.
+- **The opening preference is visible before any intervention.** On the same starting board across recorded ratings, Maia ranked the right knight first while people usually pushed the center pawn. In the 128 early Blitz boards, the unedited right knight outranked the left on 97 boards, but was first among *all* legal moves on 57.
+- **Changing the model’s internal values changes its choices.** Editing both knight squares together yields a 62–66 head-to-head split; neither knight ranks first overall on any of the 128 boards. This shows sensitivity to the specified edit, not why the checkpoint learned the preference.
 
-## Original Phase I project overview
+## Reproduce or inspect further
 
-Group project for *AI and Visualization* (JKU, 2026W), topic **Vis4AI**.
-This repository holds Phase I ("How does the model behave?"), where the model is treated as a black box: we only look at its inputs and outputs.
-
-**Phase I progress-update video (4:22):** https://drive.google.com/file/d/10iCEhxn686TU112FLxBlrJO6P4LKW_je/view?usp=sharing
-
-## Task
-
-Maia-2 is a chess model that does not try to play the best move. It tries to predict the move a **human of a given rating** would play. Its headline number is top-1 move-matching accuracy, which is about 50 %. That single number hides most of the interesting behaviour, so our shared question is:
-
-> **When and why does Maia-2 fail to predict the human move, and is a "failure" actually an error?**
-
-Two pairs worked on this question independently, as required by the course: one pair without GenAI and one pair with GenAI.
-
-## Model
-
-| | |
+| File or directory | What it contains |
 |---|---|
-| Model | [Maia-2](https://github.com/CSSLab/maia2) (`pip install maia2`), pretrained `blitz` and `rapid` checkpoints |
-| Input | One board position (mirrored so the side to move is always White), the mover's Elo category and the opponent's Elo category. No clock and no move history. |
-| Output | A probability distribution over legal moves (policy head) and a win probability for the side to move (value head) |
-| Elo categories | 11 buckets: `<1100`, `1100-1199`, …, `1900-1999`, `>=2000` (ratings outside this range are clamped) |
-| Access | Black box only. We feed positions and Elo labels and read the outputs. No weights or activations are inspected in Phase I. |
+| [Phase I inference script](ai-phase1/run_maia.py) | Regenerates shared Maia-2 predictions; the large predictions file is not tracked. |
+| [Phase II analysis](ai-phase2/README.md) | Setup, provenance, method and results for the AI-aided analysis. |
+| [Joint-knight run](ai-phase2/joint_knight_edit/README.md) | Exact intervention, cohort, result tables and prerequisites for the original run. |
+| [Measured joint-knight results](ai-phase2/joint_knight_edit/Mittens_Maia2_Joint_Knight_Edit_Results.json) · [Reproducer](ai-phase2/joint_knight_edit/Mittens_Maia2_Joint_Knight_Edit.py) | Original measured outputs and the script that generated them; neither was regenerated for packaging. |
+| [Intermediate experiments](ai-phase2/followups/README.md) | Opening controls, refits, alternative explanations and results that informed the final story. |
+| [Human-only Phase II findings](non-ai-phase2/FINDINGS.md) · [Process notes](non-ai-phase2/process_notes.md) | Interpretation of the notebooks and the checks that changed the analysis. |
 
-## Dataset
+## Team and AI documentation
 
-| | |
+| File | What it contains |
 |---|---|
-| Source | [Lichess open database](https://database.lichess.org/), rated standard games, **June 2024** |
-| Selection | First 10,000 games that have engine evaluations, at least 20 plies, both ratings between 600 and 2800, and a blitz or rapid time control |
-| Size | **10,000 games, 676,579 positions** (669,759 non-forced, i.e. with more than one legal move) |
-| Per position | FEN, move played, both Elos, clock before the move, time spent, game phase, number of legal moves, material, Lichess engine evaluation before and after, win-chance drop and move quality (good / inaccuracy / mistake / blunder) |
-| Model outputs | Maia-2 top-1 to top-5 moves, probability of the top move, probability and rank of the human move, entropy, value head |
-| Extra labels | Stockfish (depth 12) on a stratified sample of 24,000 positions, evaluating the best move, the human move and Maia's move |
+| [Team info](team-info.json) | Course team roster. |
+| [Phase II workload](workload.json) | Four equal shares of 25% each, confirmed by Gregor for Phase II. |
+| [AI interaction index](ai-interactions/README.md) | Separate Phase I and II records of AI uses, problems and human checks. |
+| [Phase I midpoint reflection](ai_reflection_midpoint.md) | The original AI-aided pair’s account of their process and conclusions. |
+| [Phase II and final reflection](ai_reflection_final.md) | How the two pairs worked across phases and where human verification mattered. |
+| [Handoff](FINAL_SUBMISSION_STATUS.md) · [Validation](presentation/final/VALIDATION.md) | Exact source commits, checks run, and the few points still needing team confirmation. |
 
-Files: [`non-ai-phase1/data/games_2024-06.parquet`](non-ai-phase1/data/games_2024-06.parquet) and [`non-ai-phase1/data/moves_2024-06.parquet`](non-ai-phase1/data/moves_2024-06.parquet).
-The file with Maia-2 predictions (`moves_maia_2024-06.parquet`) is too large for the repository and is regenerated with `python ai-phase1/run_maia.py`.
+<details>
+<summary>Phase I archive: progress video, findings and setup</summary>
 
-**Known limits of the dataset.** Only games with Lichess engine analysis are included, which is a selected subset of all games. Positions within one game are not independent, so the AI-aided notebook reports game-clustered bootstrap confidence intervals.
-
-## Repository layout
-
-```
-README.md                    this file
-team-info.json               team members
-workload.json                workload split
-ai_reflection_midpoint.md    reflection on GenAI usage in Phase I
-ai-interactions/             record of GenAI interactions
-non-ai-phase1/               human-only pair
-  code-phase1.ipynb            data extraction, Maia-2 inference, visualizations
-  maia2_phase_report.pdf       failures by game phase
-  maia2_time_pressure_report.pdf   failures by time pressure
-  maia2_square_diff_failures.png   per-square human-minus-Maia heatmaps
-  maia2_opening_failure_pairs.csv  most common (Maia move, human move) pairs in the opening
-ai-phase1/                   AI-aided pair
-  run_maia.py                  reproduces the Maia-2 predictions used by both pairs
-  pavao.ipynb                  failure types, confident misses, interactive explorer
-  colleague.ipynb              calibration, human mistakes, value head
-  terenyi.ipynb                hypothesis-driven analysis and dashboard
-  sf_worker.py                 Stockfish worker used by terenyi.ipynb
-  figures/                     static figures
-  ai_phase1_out/maia2_failure_atlas.html   interactive dashboard (self-contained, about 21 MB)
-```
+[Phase I progress-update video (4:22)](https://drive.google.com/file/d/10iCEhxn686TU112FLxBlrJO6P4LKW_je/view?usp=sharing)
 
 ## Phase I results in short
 
@@ -101,13 +83,13 @@ Overall: top-1 accuracy 49.8 %, top-3 78.0 %, top-5 87.8 % on non-forced positio
 - Style bias over all positions: in the opening Maia-2 plays 8.9 percentage points more knight moves and 10.3 points fewer pawn moves than humans. It predicts captures 3.6 to 6.4 points too often in every phase.
 - Failure is partly predictable from the situation alone: AUC 0.70 from position, player and clock features, 0.77 when Maia's own confidence is added.
 
-**Open question for Phase II.** Maia-2 fails on 95 % of first moves, because it prefers `Nf3` in the starting position while 61 % of our games start with `e4`. The predictions match the official `maia2` inference function on a 2,000-position sample, so this looks like model behaviour, but we still want to rule out an input-encoding problem before we build on it. Without the first move the opening failure rate is 54 % instead of 55 %.
-
-## Reproducing
+**What we took into Phase II.** Maia-2 fails on 95 % of first moves, because it prefers `Nf3` in the starting position while 61 % of our games start with `e4`. The predictions match the official `maia2` inference function on a 2,000-position sample, so this looks like model behaviour, but we still want to rule out an input-encoding problem before we build on it. Without the first move the opening failure rate is 54 % instead of 55 %.
 
 ```bash
 pip install maia2 chess zstandard pandas pyarrow requests tqdm scikit-learn plotly matplotlib seaborn
-python ai-phase1/run_maia.py        # writes ai-phase1/data/moves_maia_2024-06.parquet
+python ai-phase1/run_maia.py
 ```
 
-Then run the notebooks. `terenyi.ipynb` needs a `stockfish` binary on the PATH for its section 2 and skips that section otherwise.
+The Stockfish section of the Phase I hypothesis notebook requires the `stockfish` binary on PATH.
+
+</details>
